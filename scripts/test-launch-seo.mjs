@@ -18,8 +18,26 @@ const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => mat
 const redirects = read('netlify.toml');
 
 test('sitemap has a valid urlset root', /^<\?xml[^>]+>\s*<urlset\b/.test(sitemap));
-test('sitemap lists only the intended public pages', locations.length === 2 && locations.includes(`${site}/explore.html`) && locations.includes(`${site}/dictionary.html`));
-test('sitemap excludes the redirecting learning-app root', !locations.includes(`${site}/`));
+const PUBLIC_PAGES = [
+  '/', '/explore.html', '/dictionary.html', '/adventures.html', '/pricing.html',
+  '/about.html', '/faq.html', '/contact.html', '/compliance.html', '/privacy.html',
+  '/terms.html', '/cookie-policy.html', '/refund-policy.html'
+];
+const robots = read('robots.txt');
+const disallowed = [...robots.matchAll(/Disallow: (\S+)/g)].map(m => m[1]);
+
+test('sitemap lists only the intended public pages', locations.every(loc => PUBLIC_PAGES.includes(new URL(loc).pathname)));
+test('sitemap covers every intended public page', PUBLIC_PAGES.every(p => locations.includes(`${site}${p === '/' ? '/' : p}`)));
+test('sitemap lists the canonical root now that it no longer redirects', locations.includes(`${site}/`) && !/from = "\/"[\s\S]{0,80}?to = "https?:/.test(redirects));
+test('sitemap excludes robots-disallowed paths', locations.every(loc => {
+  const p = new URL(loc).pathname;
+  return !disallowed.some(d => p === d || p === `${d}.html` || p.startsWith(`${d}/`));
+}));
+test('sitemap excludes noindex pages', locations.every(loc => {
+  const p = new URL(loc).pathname;
+  const file = p === '/' ? 'index.html' : p.replace(/^\//, '');
+  return !/noindex/i.test(read(file));
+}));
 test('sitemap excludes private or personalised pages', noindex.every(page => !locations.includes(`${site}/${page}`)));
 test('sitemap excludes generic lesson shell', !locations.includes(`${site}/lesson.html`));
 test('sitemap page has an absolute self canonical', read('explore.html').includes(`<link rel="canonical" href="${site}/explore.html">`));

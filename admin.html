@@ -95,7 +95,7 @@
 
     body {
       min-height: 100vh;
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font-body);
       background:
         radial-gradient(circle at 0 0, rgba(37,99,235,.09), transparent 28rem),
         var(--bg);
@@ -104,7 +104,7 @@
     }
 
     h1, h2, h3, .brand strong, .metric-value {
-      font-family: 'Nunito', 'Inter', sans-serif;
+      font-family: var(--font-head);
     }
 
     button, input, select, textarea { font: inherit; }
@@ -239,7 +239,7 @@
     .section-header h2,
     #pageTitle,
     .auth-card h1 {
-      font-family: 'Nunito', 'Inter', sans-serif;
+      font-family: var(--font-head);
       font-weight: 900;
     }
 
@@ -445,7 +445,7 @@
       min-height: 37px;
       padding: 8px 14px;
       border: 1px solid #D8E1E9;
-      border-radius: 999px;
+      border-radius: var(--pill);
       background: #FFFFFF;
       color: var(--ink);
       display: inline-flex;
@@ -1729,7 +1729,7 @@
     }
 
     body {
-      font-family: 'Nunito', 'Poppins', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--font-head);
       background:
         radial-gradient(circle at 4% 0%, rgba(78,168,222,.14), transparent 25rem),
         radial-gradient(circle at 96% 8%, rgba(116,198,157,.10), transparent 22rem),
@@ -1739,7 +1739,7 @@
     }
 
     h1, h2, h3, h4, .brand strong, .metric-value {
-      font-family: 'Nunito', 'Poppins', system-ui, sans-serif;
+      font-family: var(--font-head);
       letter-spacing: -.025em;
     }
 
@@ -1805,7 +1805,7 @@
     .metric-value { color: #1D4ED8; }
     .btn {
       border-color: #D8E6F5;
-      border-radius: 999px;
+      border-radius: var(--pill);
       font-weight: 800;
     }
     .btn-primary {
@@ -1977,6 +1977,11 @@
       <button class="nav-button" data-section="classrooms">
         <span class="nav-icon">🏫</span>
         Classrooms
+      </button>
+      <button class="nav-button" data-section="dictionary">
+        <span class="nav-icon">📖</span>
+        Dictionary
+        <span id="dictionaryPendingBadge" class="pending-badge" hidden>0</span>
       </button>
     </nav>
 
@@ -2445,6 +2450,59 @@
             <div id="classroomTable" class="table-wrap">
               <div class="empty">Loading classrooms...</div>
             </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= DICTIONARY ================= -->
+
+      <section id="dictionarySection" class="section">
+
+        <div class="section-header">
+          <div>
+            <h2>Dictionary</h2>
+            <p>Review CC-CEDICT entries and assign YCT levels.</p>
+          </div>
+
+          <div class="header-actions">
+            <button id="dictionaryRefresh" class="btn btn-sm">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body">
+
+            <div class="toolbar">
+              <div class="search">
+                <span class="search-icon">⌕</span>
+                <input id="dictionarySearch" class="input" placeholder="Search hanzi, pinyin or meaning">
+              </div>
+
+              <select id="dictionaryLevelFilter" class="select" style="width:150px;">
+                <option value="">All YCT levels</option>
+                <option value="1">YCT 1</option>
+                <option value="2">YCT 2</option>
+                <option value="3">YCT 3</option>
+                <option value="4">YCT 4</option>
+              </select>
+
+              <select id="dictionaryReviewFilter" class="select" style="width:170px;">
+                <option value="false">Awaiting review</option>
+                <option value="true">Reviewed</option>
+                <option value="">All entries</option>
+              </select>
+            </div>
+
+            <div id="dictionaryTable" class="table-wrap">
+              <div class="loading">Loading dictionary...</div>
+            </div>
+
+            <div class="toolbar" style="margin-top:14px;justify-content:space-between;">
+              <span id="dictionaryStatus" class="muted" style="font-size:12px;"></span>
+              <button id="dictionaryMore" class="btn btn-sm" hidden>Load more</button>
+            </div>
+
           </div>
         </div>
 
@@ -3283,6 +3341,13 @@
     userPagination: null,
     lessonSearch: "",
     lessonLevel: "",
+    dictionary: [],
+    dictionarySearch: "",
+    dictionaryLevel: "",
+    dictionaryReviewed: "false",
+    dictionaryOffset: 0,
+    dictionaryTotal: 0,
+    dictionaryLoading: false,
     pendingEmail: null
   };
 
@@ -3493,6 +3558,7 @@
     users: ["Users", "Manage accounts, verification, roles and access"],
     lessons: ["Lessons", "Manage the HanVerse learning library"],
     classrooms: ["Classroom oversight", "Teacher classrooms, membership and assigned work"],
+    dictionary: ["Dictionary", "Review entries and assign YCT levels"],
     analytics: ["Analytics", "Live HanVerse platform metrics"],
     revenue: ["Revenue & trials", "Membership revenue and trial follow-up"],
     communications: ["Broadcasts", "Create and review email campaigns"],
@@ -3527,6 +3593,7 @@
     if (section === "users") loadUsers();
     if (section === "lessons") loadLessons();
     if (section === "classrooms") loadClassrooms();
+    if (section === "dictionary") loadDictionary();
     if (section === "analytics") loadAnalytics();
     if (section === "revenue") loadRevenue();
     if (section === "communications") loadCampaigns();
@@ -4087,6 +4154,150 @@
     });
   }
 
+  /* ================= DICTIONARY ================= */
+
+  async function loadDictionary(append = false) {
+    if (state.dictionaryLoading) return;
+    state.dictionaryLoading = true;
+    $("dictionaryMore").disabled = true;
+
+    if (!append) {
+      state.dictionaryOffset = 0;
+      $("dictionaryTable").innerHTML = `<div class="loading">Loading dictionary...</div>`;
+    }
+
+    const params = new URLSearchParams();
+    if (state.dictionarySearch) params.set("q", state.dictionarySearch);
+    if (state.dictionaryLevel) params.set("level", state.dictionaryLevel);
+    if (state.dictionaryReviewed !== "") params.set("reviewed", state.dictionaryReviewed);
+    params.set("limit", "50");
+    params.set("offset", String(state.dictionaryOffset));
+
+    try {
+      const data = await api(`/admin/dictionary?${params.toString()}`);
+      const entries = Array.isArray(data.entries) ? data.entries : [];
+
+      state.dictionary = append ? state.dictionary.concat(entries) : entries;
+      state.dictionaryTotal = Number(data.total || 0);
+      state.dictionaryOffset = state.dictionaryOffset + entries.length;
+
+      renderDictionary();
+    } catch (error) {
+      $("dictionaryTable").innerHTML = `
+        <div class="empty">
+          Could not load dictionary entries.<br>${escapeHTML(error.message)}
+        </div>
+      `;
+      $("dictionaryStatus").textContent = "";
+      $("dictionaryMore").hidden = true;
+    } finally {
+      state.dictionaryLoading = false;
+      $("dictionaryMore").disabled = false;
+    }
+  }
+
+  function renderDictionary() {
+    const entries = state.dictionary;
+
+    $("dictionaryStatus").textContent = entries.length
+      ? `${entries.length} of ${state.dictionaryTotal} entries`
+      : "";
+    $("dictionaryMore").hidden = entries.length >= state.dictionaryTotal || !entries.length;
+
+    if (!entries.length) {
+      $("dictionaryTable").innerHTML = `
+        <div class="empty">No entries match the current filters.</div>
+      `;
+      return;
+    }
+
+    $("dictionaryTable").innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Hanzi</th>
+            <th>Pinyin</th>
+            <th>Meaning</th>
+            <th>YCT</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${entries.map((entry) => {
+            const id = escapeHTML(entry.id);
+            const level = entry.level === null || entry.level === undefined ? "" : String(entry.level);
+            return `
+              <tr>
+                <td lang="zh-Hans" style="font-size:18px;font-weight:800;">${escapeHTML(entry.hanzi)}</td>
+                <td>${escapeHTML(entry.pinyin)}</td>
+                <td style="max-width:320px;">${escapeHTML(String(entry.meaning || "").slice(0, 160))}</td>
+                <td>
+                  <select class="select" data-level-for="${id}" style="width:88px;">
+                    <option value=""${level === "" ? " selected" : ""}>—</option>
+                    ${[1, 2, 3, 4].map((n) =>
+                      `<option value="${n}"${level === String(n) ? " selected" : ""}>YCT ${n}</option>`
+                    ).join("")}
+                  </select>
+                </td>
+                <td>
+                  <span class="pill ${entry.reviewed ? "green" : "yellow"}">
+                    ${entry.reviewed ? "Reviewed" : "Awaiting review"}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-sm" data-review="${id}" data-reviewed="${entry.reviewed ? "true" : "false"}">
+                    ${entry.reviewed ? "Unreview" : "Approve"}
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+
+    document.querySelectorAll("[data-review]").forEach((button) => {
+      button.addEventListener("click", () => reviewDictionaryEntry(
+        button.dataset.review,
+        button.dataset.reviewed !== "true"
+      ));
+    });
+
+    document.querySelectorAll("[data-level-for]").forEach((select) => {
+      select.addEventListener("change", () => saveDictionaryLevel(
+        select.dataset.levelFor,
+        select.value
+      ));
+    });
+  }
+
+  async function reviewDictionaryEntry(id, reviewed) {
+    try {
+      await api(`/admin/dictionary/${encodeURIComponent(id)}/review`, {
+        method: "PATCH",
+        body: JSON.stringify({ reviewed })
+      });
+      notify(reviewed ? "Entry approved." : "Entry returned to the review queue.");
+      loadDictionary();
+    } catch (error) {
+      notify(error.message, "error");
+    }
+  }
+
+  async function saveDictionaryLevel(id, value) {
+    try {
+      await api(`/admin/dictionary/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ level: value === "" ? null : Number(value) })
+      });
+      notify(value === "" ? "YCT level cleared." : `Set to YCT ${value}.`);
+    } catch (error) {
+      notify(error.message, "error");
+      loadDictionary();
+    }
+  }
+
   function newLesson() {
     $("lessonModalTitle").textContent = "Create lesson";
 
@@ -4436,6 +4647,25 @@
     state.lessonLevel = $("lessonLevelFilter").value;
     renderLessons();
   });
+
+  $("dictionarySearch").addEventListener("input", () => {
+    state.dictionarySearch = $("dictionarySearch").value.trim();
+    window.clearTimeout(state.dictionaryTimer);
+    state.dictionaryTimer = window.setTimeout(() => loadDictionary(), 320);
+  });
+
+  $("dictionaryLevelFilter").addEventListener("change", () => {
+    state.dictionaryLevel = $("dictionaryLevelFilter").value;
+    loadDictionary();
+  });
+
+  $("dictionaryReviewFilter").addEventListener("change", () => {
+    state.dictionaryReviewed = $("dictionaryReviewFilter").value;
+    loadDictionary();
+  });
+
+  $("dictionaryMore").addEventListener("click", () => loadDictionary(true));
+  $("dictionaryRefresh").addEventListener("click", () => loadDictionary());
 
   /* ================= CLASSROOMS ================= */
 
@@ -4867,7 +5097,7 @@
   <title>${safeSubject}</title>
 </head>
 
-<body style="margin:0;padding:0;background:#F5F9FF;font-family:Arial,sans-serif;">
+<body style="margin:0;padding:0;background:#F5F9FF;font-family:var(--font-body);">
 
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#F5F9FF;">
 <tr>

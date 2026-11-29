@@ -46,7 +46,20 @@
   .dict-modal-card {
     position: relative; width: min(420px, 100%); max-height: 88vh; overflow: auto;
     background: var(--white); border-radius: var(--r-lg); padding: 22px;
+    padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 30px 70px rgba(15,23,42,.3); text-align: center;
+  }
+  /* Four action buttons wrap to two rows on narrow screens, which pushed the
+     last row under the fixed bottom nav. Reserve its height below the card. */
+  @media (max-width: 560px) {
+    .dict-modal { padding-bottom: calc(var(--nav-height) + 12px); }
+    .dict-modal-card { max-height: calc(100vh - var(--nav-height) - 48px); }
+    /* Keep the four actions reachable without scrolling the card. */
+    .dict-modal-actions {
+      position: sticky; bottom: -22px; margin: 0 -22px -22px;
+      padding: 10px 22px calc(10px + env(safe-area-inset-bottom, 0px));
+      background: var(--white); border-top: 1px solid var(--line);
+    }
   }
   .dict-modal-close {
     position: absolute; top: 10px; right: 10px; width: 36px; height: 36px;
@@ -162,6 +175,7 @@
       <button class="btn-ghost" type="button" id="dictAudio">Hear it</button>
       <button class="btn-ghost" type="button" id="dictAnimate">Play strokes</button>
       <button class="btn-ghost" type="button" id="dictQuiz">Practise</button>
+      <button class="btn-ghost" type="button" id="dictEnroll">Add to review</button>
     </div>
     <p class="hint" id="dictModalNote"></p>
   </div>
@@ -189,7 +203,7 @@
   var moreEl = document.getElementById('dictMore');
   var moreBtn = document.getElementById('dictMoreBtn');
 
-  var state = { q: '', level: '', saved: new Set(), signedIn: false, offset: 0, total: 0, seq: 0, byId: {}, writer: null, entry: null, audio: null, audioUrls: [] };
+  var state = { q: '', level: '', saved: new Set(), signedIn: false, offset: 0, total: 0, seq: 0, byId: {}, writer: null, entry: null, audio: null, audioUrls: [], loading: false, lastFocus: null };
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -210,6 +224,7 @@
 
   function card(entry) {
     var saved = state.saved.has(entry.id);
+    if (Object.keys(state.byId).length > 1000) state.byId = {};
     state.byId[entry.id] = entry;
     var levelTag = entry.level ? 'YCT ' + entry.level : (entry.reviewed ? 'Reviewed' : 'Awaiting review');
     var tagClass = entry.reviewed ? 'tag' : 'tag unreviewed';
@@ -229,6 +244,7 @@
         '<button class="dict-save" type="button" data-save="' + esc(entry.id) + '" aria-pressed="' + (saved ? 'true' : 'false') + '">' +
           (saved ? 'Saved' : 'Save') +
         '</button>' +
+        '<button class="dict-save" type="button" data-practise="' + esc(entry.id) + '">Review</button>' +
       '</div>' +
     '</article>';
   }
@@ -258,21 +274,14 @@
     moreEl.hidden = !results.length || shown >= state.total;
   }
 
-  function renderSaved(entries) {
-    if (!entries.length) {
-      savedSection.hidden = true;
-      return;
-    }
-    savedSection.hidden = false;
-    savedEl.innerHTML = entries.map(card).join('');
-  }
-
   function search(append) {
     if (!append) {
       state.offset = 0;
       resultsEl.innerHTML = '';
       moreEl.hidden = true;
     }
+    state.loading = true;
+    moreBtn.disabled = true;
     setStatus(append ? 'Loading more words...' : 'Searching...');
     var params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
@@ -284,11 +293,15 @@
     API.api('/dictionary/search?' + params.toString())
       .then(function (data) {
         if (seq !== state.seq) return;
+        state.loading = false;
+        moreBtn.disabled = false;
         if (!data || data.success === false) throw new Error((data && data.error) || 'Search failed');
         renderResults(data, append);
       })
       .catch(function (error) {
         if (seq !== state.seq) return;
+        state.loading = false;
+        moreBtn.disabled = false;
         setStatus('Could not search right now.');
         renderEmpty('Search unavailable', error.message || 'Please try again in a moment.');
       });
@@ -362,6 +375,7 @@
   var animateBtn = document.getElementById('dictAnimate');
   var quizBtn = document.getElementById('dictQuiz');
   var audioBtn = document.getElementById('dictAudio');
+  var enrollBtn = document.getElementById('dictEnroll');
 
   function firstHanzi(text) {
     var match = String(text || '').match(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/);
@@ -453,6 +467,7 @@
   function openDetail(entry) {
     if (!entry) return;
     state.entry = entry;
+    state.lastFocus = document.activeElement;
     modalTitle.textContent = entry.hanzi;
     modalPinyin.textContent = entry.pinyin || '';
     modalTraditional.hidden = !entry.traditional;
@@ -470,6 +485,20 @@
     state.writer = drawWriter(char);
     if (state.writer) state.writer.animateCharacter();
     playWord(entry);
+    var closer = modal.querySelector('[data-close]');
+    if (closer) closer.focus();
+  }
+
+  function openDetailById(id) {
+    var cached = state.byId[id];
+    if (cached) { openDetail(cached); return; }
+    API.api('/dictionary/word/' + encodeURIComponent(id))
+      .then(function (data) {
+        if (!data || !data.entry) throw new Error('Entry not found');
+        state.byId[id] = data.entry;
+        openDetail(data.entry);
+      })
+      .catch(function () { setStatus('Could not open that word.'); });
   }
 
   function closeDetail() {
@@ -479,6 +508,9 @@
     state.writer = null;
     state.entry = null;
     writerEl.innerHTML = '';
+    var back = state.lastFocus;
+    state.lastFocus = null;
+    if (back && typeof back.focus === 'function') back.focus();
   }
 
   audioBtn.addEventListener('click', function () {
@@ -493,6 +525,48 @@
     if (state.writer) state.writer.quiz();
   });
 
+  /* Saved words used to be a dead bookmark: nothing carried them into the
+     spaced-repetition deck. This posts the entry to /review/enroll so it shows
+     up in the learner's review queue. */
+  function enrollWord(entry, button) {
+    if (!state.signedIn) {
+      setStatus('Sign in to add words to your review deck.');
+      return;
+    }
+    var features = window.HanVerseFeatures;
+    if (!features || !features.review || typeof features.review.enroll !== 'function') {
+      setStatus('Review is unavailable right now.');
+      return;
+    }
+    var user = sessionUser();
+    var userId = user && (user.user_id || user.userId || user.id);
+    if (!userId) {
+      setStatus('Sign in to add words to your review deck.');
+      return;
+    }
+    if (button) button.disabled = true;
+    features.review.enroll(userId, [{
+      word: entry.hanzi,
+      pinyin: entry.pinyin || null,
+      meaning: entry.meaning || null
+    }])
+      .then(function (data) {
+        if (!data || data.success === false) throw new Error((data && data.error) || 'Could not add that word');
+        var added = Number(data.enrolled || 0);
+        setStatus(added
+          ? 'Added ' + entry.hanzi + ' to your review deck.'
+          : entry.hanzi + ' is already in your review deck.');
+      })
+      .catch(function (error) {
+        setStatus(error.message || 'Could not add that word to review.');
+      })
+      .then(function () { if (button) button.disabled = false; });
+  }
+
+  enrollBtn.addEventListener('click', function () {
+    if (state.entry) enrollWord(state.entry, enrollBtn);
+  });
+
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && !modal.hidden) {
       closeDetail();
@@ -501,7 +575,7 @@
     if ((event.key === 'Enter' || event.key === ' ') && event.target.closest('[data-open]')) {
       event.preventDefault();
       var cardEl = event.target.closest('[data-open]');
-      openDetail(state.byId[Number(cardEl.getAttribute('data-open'))]);
+      openDetailById(Number(cardEl.getAttribute('data-open')));
     }
   });
 
@@ -515,9 +589,15 @@
       toggleSave(Number(saveBtn.getAttribute('data-save')), saveBtn);
       return;
     }
+    var practiseBtn = event.target.closest('[data-practise]');
+    if (practiseBtn) {
+      var practiseEntry = state.byId[Number(practiseBtn.getAttribute('data-practise'))];
+      if (practiseEntry) enrollWord(practiseEntry, practiseBtn);
+      return;
+    }
     var openCard = event.target.closest('[data-open]');
     if (openCard) {
-      openDetail(state.byId[Number(openCard.getAttribute('data-open'))]);
+      openDetailById(Number(openCard.getAttribute('data-open')));
       return;
     }
     var chip = event.target.closest('.dict-chip');
@@ -544,9 +624,15 @@
   });
 
   moreBtn.addEventListener('click', function () {
-    moreBtn.disabled = true;
+    if (state.loading) return;
     search(true);
-    moreBtn.disabled = false;
+  });
+
+  document.addEventListener('hanverse:session-expired', function () {
+    state.signedIn = false;
+    state.saved = new Set();
+    savedSection.hidden = true;
+    setStatus('Your session expired — sign in again to save words.');
   });
 
   state.signedIn = !!sessionUser();

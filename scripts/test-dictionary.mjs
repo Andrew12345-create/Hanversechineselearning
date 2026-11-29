@@ -136,9 +136,25 @@ check('saves require a verified session', () => {
 });
 
 check('admin authoring requires the admin verifier', () => {
-  const admin = dict.match(/router\.(post|patch)\('\/admin\/dictionary[^']*', requireAdmin/g) || [];
-  assert(admin.length === 2, `only ${admin.length} of 2 admin routes are guarded`);
-  return '2 guarded routes';
+  const admin = dict.match(/router\.(get|post|patch|delete)\('\/admin\/dictionary[^']*', requireAdmin/g) || [];
+  assert(admin.length === 4, `only ${admin.length} of 4 admin routes are guarded`);
+  return '4 guarded routes';
+});
+
+check('admin list returns unreviewed entries too', () => {
+  const route = dict.match(/router\.get\('\/admin\/dictionary'[\s\S]{0,2600}?\r?\n  \}\);/);
+  assert(route, 'admin list route not found');
+  assert(/reviewed = \$/.test(route[0]), 'admin list cannot filter by review state');
+  assert(!/reviewed = TRUE/.test(route[0]), 'admin list hides unreviewed rows');
+  return 'review queue reachable';
+});
+
+check('admin edit can assign a YCT level', () => {
+  const route = dict.match(/router\.patch\('\/admin\/dictionary\/:id'[\s\S]{0,4000}?\r?\n  \}\);/);
+  assert(route, 'admin edit route not found');
+  assert(/set\('level', level\)/.test(route[0]), 'level is not writable');
+  assert(/\[1, 2, 3, 4\]\.includes\(level\)/.test(route[0]), 'level is not bounded to YCT 1-4');
+  return 'level writable and bounded';
 });
 
 check('module refuses to mount without auth', () => {

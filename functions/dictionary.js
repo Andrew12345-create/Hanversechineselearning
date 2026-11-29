@@ -576,4 +576,130 @@ export function registerDictionaryRoutes(router, pgPool, opts = {}) {
       if (!res.headersSent) fail(res, 500, 'Could not update that entry');
     }
   });
+
+  /* Admin list: unlike the public search this returns unreviewed rows too, so
+     the review queue is reachable. Filters mirror the learner page. */
+  router.get('/admin/dictionary', requireAdmin, async (req, res) => {
+    try {
+      await ensureDictionarySchema();
+      const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
+      const offset = Math.max(Number(req.query.offset) || 0, 0);
+      const q = String(req.query.q || '').trim().slice(0, 80);
+      const level = req.query.level === undefined || req.query.level === '' ? null : Number(req.query.level);
+      if (level !== null && ![1, 2, 3, 4].includes(level)) return fail(res, 400, 'level must be 1, 2, 3 or 4');
+
+      const reviewed = req.query.reviewed === 'true' ? true : req.query.reviewed === 'false' ? false : null;
+
+      const where = [];
+      const params = [];
+      if (q) {
+        params.push(`%${q}%`);
+        where.push(`(hanzi ILIKE $${params.length} OR pinyin_plain ILIKE $${params.length} OR meaning ILIKE $${params.length})`);
+      }
+      if (level !== null) {
+        params.push(level);
+        where.push(`level = $${params.length}`);
+      }
+      if (reviewed !== null) {
+        params.push(reviewed);
+        where.push(`reviewed = $${params.length}`);
+      }
+      const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+
+      const total = await pool.query(
+        `SELECT COUNT(*)::int AS n FROM dictionary_entries ${clause}`,
+        params
+      );
+      const rows = await pool.query(
+        `SELECT ${PUBLIC_COLUMNS} FROM dictionary_entries ${clause}
+         ORDER BY reviewed ASC, entry_id DESC
+         LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+        [...params, limit, offset]
+      );
+      ok(res, {
+        entries: rows.rows.map(row => shape(row)),
+        total: total.rows[0].n,
+        offset,
+        limit
+      });
+    } catch (error) {
+      console.error('dictionary admin list:', error.message);
+      if (!res.headersSent) fail(res, 500, 'Could not load dictionary entries');
+    }
+  });
+
+  /* Admin edit. Level is the field that matters most: the CC-CEDICT importer
+     writes no YCT level, so the learner page's level chips stay hidden until
+     an admin assigns one here. */
+  router.patch('/admin/dictionary/:id', requireAdmin, async (req, res) => {
+    try {
+      await ensureDictionarySchema();
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) return fail(res, 400, 'Invalid entry id');
+
+      const body = req.body || {};
+      const sets = [];
+      const params = [];
+      const set = (column, value) => {
+        params.push(value);
+        sets.push(`${column} = $${params.length}`);
+      };
+
+      if (body.hanzi !== undefined) {
+        const hanzi = String(body.hanzi).trim().slice(0, 40);
+        if (!hanzi) return fail(res, 400, 'hanzi cannot be empty');
+        set('hanzi', hanzi);
+      }
+      if (body.pinyin !== undefined) {
+        const pinyin = String(body.pinyin).trim().slice(0, 160);
+        if (!pinyin) return fail(res, 400, 'pinyin cannot be empty');
+        set('pinyin', pinyin);
+        set('pinyin_plain', plainPinyin(pinyin));
+      }
+      if (body.meaning !== undefined) {
+        const meaning = String(body.meaning).trim().slice(0, 1000);
+        if (!meaning) return fail(res, 400, 'meaning cannot be empty');
+        set('meaning', meaning);
+      }
+      if (body.level !== undefined) {
+        const level = body.level === null || body.level === '' ? null : Number(body.level);
+        if (level !== null && ![1, 2, 3, 4].includes(level)) return fail(res, 400, 'level must be 1, 2, 3 or 4');
+        set('level', level);
+      }
+      if (body.partOfSpeech !== undefined) {
+        set('part_of_speech', body.partOfSpeech ? String(body.partOfSpeech).slice(0, 32) : null);
+      }
+      if (body.measureWord !== undefined) {
+        set('measure_word', body.measureWord ? String(body.measureWord).slice(0, 24) : null);
+      }
+      if (body.exampleHanzi !== undefined) {
+        set('example_hanzi', body.exampleHanzi ? String(body.exampleHanzi).slice(0, 400) : null);
+      }
+      if (body.examplePinyin !== undefined) {
+        set('example_pinyin', body.examplePinyin ? String(body.examplePinyin).slice(0, 400) : null);
+      }
+      if (body.exampleMeaning !== undefined) {
+        set('example_meaning', body.exampleMeaning ? String(body.exampleMeaning).slice(0, 400) : null);
+      }
+
+      if (!sets.length) return fail(res, 400, 'No editable fields were supplied');
+
+      params.push(id);
+      const updated = await pool.query(
+        `UPDATE dictionary_entries SET ${sets.join(', ')}, updated_at = NOW()
+         WHERE entry_id = $${params.length}
+         RETURNING ${PUBLIC_COLUMNS}`,
+        params
+      );
+      if (!updated.rows.length) return fail(res, 404, 'Entry not found');
+      ok(res, { entry: shape(updated.rows[0]) });
+    } catch (error) {
+      if (error && error.code === '23505') {
+        if (!res.headersSent) return fail(res, 409, 'Another entry already uses that hanzi and pinyin');
+        return;
+      }
+      console.error('dictionary admin edit:', error.message);
+      if (!res.headersSent) fail(res, 500, 'Could not update that entry');
+    }
+  });
 }

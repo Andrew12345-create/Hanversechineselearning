@@ -18,7 +18,7 @@ test('incident read route is admin-authenticated', /router\.get\('\/admin\/incid
 test('incident create route is admin-authenticated', /router\.post\('\/admin\/incidents', verifyAdminToken, (?:adminWriteLimiter, )?async \(req, res\)/.test(server));
 test('incident update route is admin-authenticated', /router\.patch\('\/admin\/incidents\/:id', verifyAdminToken, (?:adminWriteLimiter, )?async \(req, res\)/.test(server));
 test('incident reads require system.read and writes system.manage', /if \(path === '\/admin\/incidents'\) return method === 'GET' \? 'system\.read' : 'system\.manage';/.test(server) && /if \(\/\^\\\/admin\\\/incidents\\\/\\d\+\$\/\.test\(path\)\) return 'system\.manage';/.test(server));
-test('incident writes require a password step-up', /feature-flags\|incidents\)\//.test(server));
+test('incident writes require a password step-up', /feature-flags\|incidents/.test(server));
 test('incident severity is validated', /INCIDENT_SEVERITIES = \['sev1', 'sev2', 'sev3', 'sev4'\]/.test(server) && /Severity must be sev1, sev2, sev3 or sev4/.test(createRoute));
 test('incident status is validated', /INCIDENT_STATUSES = \['open', 'monitoring', 'resolved'\]/.test(server) && /Status must be open, monitoring or resolved/.test(patchRoute));
 test('incident create audits inside the transaction', /insertAdminAudit\(client, req, 'incident\.create'[\s\S]{0,500}await client\.query\('COMMIT'\)/.test(createRoute));

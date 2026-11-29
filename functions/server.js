@@ -1141,6 +1141,18 @@ function adminPermissionForRequest(req) {
     if (method === 'PUT' && !/\/media(?:\/[^/]+)?$/.test(path) && req.body?.is_published !== undefined) return 'content.publish';
     return 'content.edit';
   }
+  if (path.startsWith('/admin/dictionary')) {
+    if (method === 'GET') return 'content.read';
+    if (/^\/admin\/dictionary\/[^/]+\/review$/.test(path)) return 'content.publish';
+    return 'content.edit';
+  }  if (path.startsWith('/admin/compliance/deletion-requests')) return method === 'GET' ? 'users.read' : 'users.delete';
+  if (path === '/admin/compliance/retention') return method === 'GET' ? 'system.read' : 'system.manage';
+  if (path === '/admin/compliance/retention/purge') return 'system.manage';
+  if (path === '/admin/compliance/summary') return 'audit.read';
+  if (path === '/admin/mfa/status') return 'system.read';
+  if (path === '/admin/mfa/enroll' || path === '/admin/mfa/confirm') return 'system.manage';
+  if (path === '/admin/ai/draft') return 'ai.manage';
+  if (path.startsWith('/admin/trial-emails')) return 'communications.manage';
   if (path === '/admin/health') return 'system.read';
   if (path === '/admin/security/overview') return 'audit.read';
   if (path === '/admin/audit') return 'audit.read';
@@ -1153,7 +1165,7 @@ function requiresAdminReauthentication(req) {
   const method = String(req.method || 'GET').toUpperCase();
   if (method === 'DELETE') return true;
   return method !== 'GET' && (
-    path === '/parents/digest/send' || /^\/admin\/(users\/(ban|delete|update|email)|toggle-verification|parents\/(verify|deny)|lessons|email\/campaigns|feature-flags|incidents)/.test(path)
+    path === '/parents/digest/send' || /^\/admin\/(users\/(ban|delete|update|email)|toggle-verification|parents\/(verify|deny)|lessons|email\/campaigns|feature-flags|incidents|compliance\/(retention|deletion-requests)|mfa|trial-emails)/.test(path)
   );
 }
 

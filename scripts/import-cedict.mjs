@@ -31,7 +31,7 @@ if (!process.env.DATABASE_URL) {
 }
 const { default: pg } = await import('pg');
 const { ensureDictionarySchema } = await import('../functions/dictionary.js');
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true } });
 
 const CHUNK = 1000;
 let inserted = 0;
