@@ -90,6 +90,11 @@
   --radius-xl:      var(--r-xl);
   --radius-full:    var(--pill);
 
+  /* Motion. --ease-out is the standard curve for interface feedback;
+     --ease-spring keeps a little life for playful, non-essential motion. */
+  --ease-out:    cubic-bezier(.22,1,.36,1);
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+
   /* Animation offsets used by the landing-page keyframes.
      Default to 0 so the transform is valid before JS sets them. */
   --dx: 0px;
@@ -172,6 +177,23 @@ img { display: block; }
 .cn { font-family: var(--font-cn); }
 .nunito { font-family: var(--font-head); }
 
+/* ─── TYPOGRAPHIC POLISH ───
+   Small, site-wide refinements that make dense pages read as a product
+   rather than a prototype: balanced headings, aligned numerals, a visible
+   selection colour and anchor offsets that clear sticky headers. */
+::selection { background: var(--blue-100); color: var(--navy); }
+:where(h1, h2, h3) { text-wrap: balance; }
+:where(p, li) { text-wrap: pretty; }
+:where([class*="stat"], [class*="count"], [class*="score"], [class*="xp"], .num) {
+  font-variant-numeric: tabular-nums;
+}
+:where([id]) { scroll-margin-top: 96px; }
+@media print {
+  :where(nav, .tabbar, .sheet, .nav-cta, .btn-primary, .btn-coral, .btn-ghost) { display: none !important; }
+  body { background: #fff; color: #000; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 11px; color: #444; }
+}
+
 /* ─── KEYFRAMES (shared) ─── */
 @keyframes shimmer {
   0%   { transform: translateX(-100%) rotate(25deg); }
@@ -214,7 +236,7 @@ img { display: block; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   border-radius: var(--r-md); font-weight: 800; cursor: pointer;
   position: relative; overflow: hidden;
-  transition: transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s, background .2s, border-color .2s;
+  transition: transform .22s var(--ease-out), box-shadow .22s, background .2s, border-color .2s;
 }
 .btn-primary, .btn-coral {
   min-height: 50px; padding: 0 24px; border: 0; color: #fff; font-size: 14px;
@@ -290,7 +312,7 @@ img { display: block; }
 }
 .brand img {
   width: 38px; height: 38px; object-fit: contain; border-radius: 11px;
-  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+  transition: transform .3s var(--ease-spring);
 }
 .brand:hover img { transform: rotate(-8deg) scale(1.15); }
 
@@ -347,6 +369,28 @@ img { display: block; }
 main { padding-top: 100px; }
 @media (max-width: 660px) {
   main { padding-top: 90px; }
+  /* The shared nav has no hamburger, so let the links scroll instead of
+     squeezing to one character per line on narrow screens. */
+  .nav-links {
+    flex: 0 1 auto; min-width: 0; justify-content: flex-start;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a { white-space: nowrap; flex: 0 0 auto; }
+}
+
+/* Below ~480px the brand and the auth group alone are wider than the pill,
+   because both are flex-shrink:0. Drop the wordmark to the logo and hide the
+   secondary "Log in" link so the primary CTA stays fully visible. */
+@media (max-width: 480px) {
+  .nav { gap: 8px; padding: 0 8px; }
+  /* Specificity beats the later 640px block that re-sets .brand font-size,
+     which would otherwise keep the wordmark and squeeze .nav-links to a sliver. */
+  .nav .brand { font-size: 0; gap: 0; }
+  .nav .brand img { width: 34px; height: 34px; }
+  .nav-login { display: none; }
+  .nav-cta { height: 40px; padding: 0 13px; font-size: 12.5px; }
+  .nav-actions { gap: 0; }
 }
 
 /* Shared legal-page prose wrapper (terms/privacy/cookies/refunds). */
@@ -395,7 +439,6 @@ footer { padding: 32px 0 48px; background: var(--white); border-top: 1px solid v
   --tabbar-h: 62px;
   --tabbar-space: 92px;
   --touch: 48px;
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
   --z-nav: 1000;
   --z-menu: 999;
   --z-tabbar: 990;
@@ -417,6 +460,13 @@ footer { padding: 32px 0 48px; background: var(--white); border-top: 1px solid v
   transition: top .2s var(--ease-out);
 }
 .skip-link:focus { top: 12px; }
+
+/* Action controls converted from <a href="#"> to real buttons keep the
+   original link styling without inheriting the UA button chrome. */
+:where(button).btn, :where(button).btn-s, :where(button).btn-p,
+:where(button).btn-secondary, :where(button).fam-link, :where(button).p-back {
+  border: 0; font: inherit; color: inherit; cursor: pointer; text-align: inherit;
+}
 
 /* ─── FLOATING BOTTOM TAB BAR (primary destinations, every viewport) ─── */
 .tabbar {
@@ -796,11 +846,11 @@ h1, h2, h3 { font-family: var(--font-head); }
   .hud-chip { padding: 6px 7px; font-size: 10px; }
   .hud-stats .hud-chip:nth-of-type(n + 2) { display: none; }
   .tabbar { width: calc(100% - 12px); height: 58px; padding: 4px; }
-  .tabbar a, .tabbar .tabbar-more { font-size: 9px; }
+  .tabbar a, .tabbar .tabbar-more { font-size: 11px; }
   .tabbar a svg, .tabbar .tabbar-more svg { width: 20px; height: 20px; }
   .sheet { width: calc(100% - 16px); padding-inline: 10px; border-radius: 22px; }
   .sheet-grid { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); }
-  .sheet-item { min-height: 60px; padding: 9px 2px; font-size: 10px; }
+  .sheet-item { min-height: 60px; padding: 9px 2px; font-size: 12px; }
 }
 
 /* Touch-first controls remain comfortable without enlarging desktop toolbars. */
@@ -808,3 +858,30 @@ h1, h2, h3 { font-family: var(--font-head); }
   button, input[type="button"], input[type="submit"], input[type="reset"],
   select, a[role="button"], .lesson-btn { min-height: 44px; }
 }
+
+/* ─── MOBILE FLOOR ───
+   Pages were written with 8–10px labels, which is unreadable on a phone and
+   fails WCAG 1.4.4 at 200% zoom. Rather than rewrite 40 page stylesheets, lift
+   the floor on small screens only: anything under 12px becomes 12px. Desktop
+   typography is untouched. */
+@media (max-width: 640px) {
+  :where(small, .kicker, .tabbar a, .tabbar .tabbar-more, .sheet-item,
+         .lesson-label, .lesson-desc, .lesson-cn, .state, .lesson-btn,
+         .next-step-copy .kicker, .next-step-copy p, .next-step-link,
+         .level-meta, .course-bottom, .metric span, .quick span,
+         .games-tab-label, .perfect-dismiss-hint, .membership p,
+         .nav-user, .nav-login, .nav-cta,
+         .role-desc, .field-error, .field-hint, .strength-label, .req) {
+    font-size: max(12px, 0.75rem);
+  }
+  /* Tap targets: 44px is the minimum comfortable touch size. */
+  .tabbar a, .tabbar .tabbar-more { min-height: 44px; }
+  .lesson-btn, .next-step-link { min-height: 44px; padding-block: 10px; }
+  /* Long words, URLs and Chinese text must not force a horizontal scroll. */
+  :where(p, li, td, th, dd, figcaption, blockquote, .card, .lesson-card) { overflow-wrap: anywhere; }
+  /* Tables scroll inside their own box instead of widening the page. */
+  :where(table) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* Decorative blobs are clipped so they never create a scrollbar. */
+  :where(body) { overflow-x: clip; }
+}
+

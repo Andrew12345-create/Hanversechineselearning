@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Dashboard — HanVerse</title>
+<link rel="canonical" href="https://learn-hanverse.netlify.app/dashboard.html">
+<meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#2563EB">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="hanverse.css?v=1">
+    <link rel="stylesheet" href="hanverse.css?v=2">
     <script>try { if (localStorage.getItem("hanverse_theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
     <style>
         .dash-wrap { max-width: 1060px; margin: 0 auto; padding: 18px 16px 120px; display: grid; gap: 16px; }
@@ -182,7 +184,7 @@
         <div class="grid2">
             <section class="fam-card">
                 <h2>👨‍👩‍👧 Family zone</h2>
-                <a class="fam-link" href="#" id="famOpen">
+                <button type="button" class="fam-link" id="famOpen">
                     <div class="fam-ava">💌</div>
                     <div style="flex:1">
                         <strong style="font-size:.85rem" id="famTitle">Family messages</strong>
@@ -285,6 +287,9 @@
                 var u = p && p.user ? p.user : p;
                 if (u && (u.user_id || u.userId || u.id)) { user = u; authToken = p.token || u.token || ""; break; }
             } catch (e) {}
+        }
+        if (!authToken) {
+            try { authToken = localStorage.getItem("hanverse_token") || localStorage.getItem("token") || ""; } catch (e) {}
         }
         if (!user) { location.replace("login.html?next=" + encodeURIComponent("dashboard.html")); return; }
         if (String(user.role || '').toLowerCase() === 'parent') { location.replace("parents.html?view=dashboard"); return; }

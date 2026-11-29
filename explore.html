@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#2563EB">
 
   <title>Explore | HanVerse</title>
+<link rel="canonical" href="https://learn-hanverse.netlify.app/explore.html">
   <link rel="icon" type="image/png" href="Hanverse-logo2.png">
 <meta name="description" content="Discover China through stories, videos, places, history and culture — while learning Mandarin along the way.">
-  <link rel="canonical" href="https://learn-hanverse.netlify.app/explore.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="HanVerse">
   <meta property="og:title" content="Explore Chinese Culture | HanVerse">
@@ -25,38 +25,35 @@
     href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   >
-  <link rel="stylesheet" href="hanverse.css?v=1">
+  <link rel="stylesheet" href="hanverse.css?v=2">
 <script src="js/auth-fetch.js?v=1"></script>
 
   <style>
     :root {
-      --blue: #2563EB;
-      --blue-dark: #1D4ED8;
-      --blue-light: #DBEAFE;
+      --blue: var(--blue);
+      --blue-dark: var(--blue-dark);
+      --blue-light: var(--blue-100);
 
-      --teal: #14B8A6;
-      --teal-light: #99F6E4;
+      --teal: var(--teal);
+      --teal-light: var(--teal-50);
 
-      --amber: #F59E0B;
-      --amber-light: #FDE68A;
+      --amber: var(--amber);
+      --amber-light: var(--amber-50);
 
-      --text: #1E3A5F;
-      --muted: #5D7A9A;
-      --soft: #F5F9FF;
-      --border: #D5E3F0;
-      --white: #FFFFFF;
+      --text: var(--ink);
+      --muted: var(--muted);
+      --soft: var(--bg);
+      --border: var(--line);
+      --white: var(--white);
 
-      --success: #16A34A;
+      --success: var(--green);
       --danger: #DC2626;
 
-      --radius-lg: 26px;
-      --radius-md: 18px;
+      --radius-lg: var(--r-lg);
+      --radius-md: var(--r-md);
 
-      --shadow:
-        0 16px 48px rgba(15, 35, 64, .12);
-
-      --shadow-lg:
-        0 28px 72px rgba(15, 35, 64, .16);
+      --shadow: var(--shadow);
+      --shadow-lg: var(--shadow-lg);
     }
 
     * {
@@ -1540,12 +1537,6 @@
 
         const data =
           await apiFetch("/api/explore");
-
-        console.log(
-          "🌏 Explore V2:",
-          data
-        );
-
 
         if (Array.isArray(data.items)) {
 

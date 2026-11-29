@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#2563EB">
     <title>HanVerse Parent Hub 👪</title>
+<link rel="canonical" href="https://learn-hanverse.netlify.app/parents.html">
     <link rel="icon" type="image/png" href="Hanverse-logo2.png">
 <meta name="description" content="Track your child&#x27;s Mandarin journey: progress reports, weekly activity and learning insights in the HanVerse Parent Hub.">
   <meta property="og:type" content="website">
@@ -27,7 +28,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
-    <link rel="stylesheet" href="hanverse.css?v=1">
+    <link rel="stylesheet" href="hanverse.css?v=2">
 <script src="js/auth-fetch.js?v=1"></script>
 <style>
         /* ============================================
@@ -1764,12 +1765,12 @@
 
     <div class="view" id="view-child">
         <div class="main-container">
-        <div class="p-viewbar"><a class="p-back" href="#" data-goto="hub">‹ Back to dashboard</a></div>
+        <div class="p-viewbar"><button type="button" class="p-back" data-goto="hub">‹ Back to dashboard</button></div>
         <div class="loading" id="loading" style="display:none"><div class="spinner"></div>Loading progress...</div>
         <div class="err" id="err" style="display:none">
             <h2>Can't show this child</h2>
             <p id="errMsg">This account isn't linked to your parent account.</p>
-            <a class="btn btn-s" href="#" data-goto="dash">Back to dashboard</a>
+            <button type="button" class="btn btn-s" data-goto="dash">Back to dashboard</button>
         </div>
         <main class="wrap" id="main" hidden>
         <section class="card child-head">
@@ -1809,11 +1810,11 @@
         <div id="sibNav" hidden style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
 
             <section class="card qa">
-            <a class="btn btn-p" id="btnEncourage" href="#">💬 Send encouragement</a>
-            <a class="btn btn-s" id="btnAssign" href="#">📝 Assign a lesson</a>
+            <button type="button" class="btn btn-p" id="btnEncourage" >💬 Send encouragement</button>
+            <button type="button" class="btn btn-s" id="btnAssign" >📝 Assign a lesson</button>
             <a class="btn btn-s" href="/worksheets.html">🖨️ Printable worksheet</a>
         </section>
-        <p style="text-align:center;margin-top:14px"><a href="#" data-goto="dash" style="font-size:.85rem">← Back to dashboard</a></p>
+        <p style="text-align:center;margin-top:14px"><button type="button" data-goto="dash" style="font-size:.85rem">← Back to dashboard</button></p>
     </main>
         </div>
     </div>
@@ -2826,7 +2827,6 @@
         // INITIALIZATION
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
-            console.log('🐼 Advanced Parent Dashboard loading...');
 
             const parentUser = getParentUser();
             if (!parentUser || !parentUser.user_id) {

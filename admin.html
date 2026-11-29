@@ -6,12 +6,13 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#2563EB">
   <title>HanVerse Admin</title>
+<link rel="canonical" href="https://learn-hanverse.netlify.app/admin.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="HanVerse">
   <meta property="og:title" content="HanVerse Admin">
   <meta property="og:description" content="Secure HanVerse administrator workspace.">
   <meta property="og:image" content="https://learn-hanverse.netlify.app/Hanverse-logo2.png">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="HanVerse Admin">
   <meta name="twitter:description" content="Secure HanVerse administrator workspace.">
   <meta name="twitter:image" content="https://learn-hanverse.netlify.app/Hanverse-logo2.png">
@@ -19,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="hanverse.css">
+  <link rel="stylesheet" href="hanverse.css?v=2">
 
   <style>
     /* Tokens come from hanverse.css. Only admin-specific aliases live here. */
@@ -546,7 +547,7 @@
       color: var(--ink);
       padding: 9px 11px;
       outline: none;
-      font-size: 10px;
+      font-size: 13px;
       transition: border-color var(--ease), box-shadow var(--ease);
     }
 
@@ -568,7 +569,7 @@
       display: block;
       margin-bottom: 5px;
       color: #475569;
-      font-size: 9px;
+      font-size: 12px;
       font-weight: 900;
     }
 
@@ -1883,10 +1884,146 @@
       .sidebar { background: #FFFFFF; }
     }
 
+
+    /* ─── READABILITY FLOOR ─── */
+    .pill, .muted, .metric-label, .metric-note, .nav-label, .nav-count,
+    .field label, th, td, .cmdk-item, .drawer-fact small, .lesson-meta,
+    .communication-stat span, .campaign small, .analytics-card span,
+    .analytics-card small, .snapshot-row span, .safety-row span,
+    .ops-service-copy span, .ops-alert span, .health-item small,
+    .user-name small, .preview-chip, .preview-vocab .vcard .pinyin,
+    .preview-vocab .vcard .meaning, .toast, .empty, .loading {
+      font-size: 12px;
+    }
+
+    /* ─── FOCUS VISIBILITY ─── */
+    .input:focus-visible, .select:focus-visible, .textarea:focus-visible,
+    .btn:focus-visible, .nav-button:focus-visible, .quick-action:focus-visible,
+    .filter:focus-visible, .p-tab:focus-visible, .cmdk-item:focus-visible,
+    .drawer-close:focus-visible, .close-button:focus-visible,
+    th[data-sort]:focus-visible, .prompt:focus-visible,
+    input[type="checkbox"]:focus-visible, .bulk-bar .btn:focus-visible {
+      outline: 3px solid rgba(37,99,235,.55);
+      outline-offset: 2px;
+    }
+    html[data-theme="dark"] .input:focus-visible,
+    html[data-theme="dark"] .btn:focus-visible,
+    html[data-theme="dark"] .nav-button:focus-visible {
+      outline-color: rgba(147,197,253,.8);
+    }
+
+    /* ─── STICKY TABLE HEADERS ─── */
+    .table-wrap { max-height: 72vh; overflow: auto; }
+    .table-wrap thead th { position: sticky; top: 0; z-index: 2; }
+
+    /* ─── BULK SELECTION ─── */
+    .bulk-col { width: 34px; text-align: center; padding-left: 10px !important; padding-right: 4px !important; }
+    .bulk-col input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--blue); cursor: pointer; }
+    tbody tr:has(.bulk-col input:checked) { background: rgba(37,99,235,.07); }
+    html[data-theme="dark"] tbody tr:has(.bulk-col input:checked) { background: #14304F; }
+
+    /* ─── DENSITY ─── */
+    html[data-density="compact"] td { padding-top: 5px; padding-bottom: 5px; }
+    html[data-density="compact"] .user-avatar { width: 26px; height: 26px; font-size: 12px; }
+    html[data-density="compact"] .metric { padding: 10px 12px; }
+    html[data-density="compact"] .metric-value { font-size: 20px; }
+
+    /* ─── SHORTCUTS OVERLAY ─── */
+    .keys-overlay { position: fixed; inset: 0; z-index: 120; display: none; place-items: center;
+      background: rgba(9,20,38,.55); padding: 20px; }
+    .keys-overlay.open { display: grid; }
+    .keys-card { width: min(460px, 100%); background: #fff; border: 1px solid var(--line);
+      border-radius: 20px; padding: 22px 24px; box-shadow: var(--shadow-lg); }
+    html[data-theme="dark"] .keys-card { background: #10233D; }
+    .keys-card h2 { font: 900 17px 'Nunito', sans-serif; margin-bottom: 4px; }
+    .keys-card p { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+    .keys-row { display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .keys-row:last-of-type { border-bottom: 0; }
+    .keys-row kbd { font: 700 11px Inter, sans-serif; padding: 3px 8px; border-radius: 6px;
+      background: var(--bg); border: 1px solid var(--line); color: var(--navy); }
+    .keys-close { margin-top: 14px; width: 100%; }
+
+    /* ─── MOTION ─── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ─── OPS PULSE ───
+       A live status strip under the topbar. It answers "is the platform
+       healthy right now" without opening a section, and it pauses polling
+       while the tab is hidden so a background tab costs nothing. */
+    .ops-pulse {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 7px 22px; min-height: 34px;
+      background: #fff; border-bottom: 1px solid var(--line);
+      font-size: 12px; color: var(--muted);
+      position: sticky; top: 0; z-index: 40;
+    }
+    html[data-theme="dark"] .ops-pulse { background: #10233D; border-bottom-color: #1E3A5F; }
+    .ops-pulse .ops-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .ops-pulse strong { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+    html[data-theme="dark"] .ops-pulse strong { color: #E6F0FA; }
+    .ops-sep { width: 1px; height: 12px; background: var(--line); }
+    html[data-theme="dark"] .ops-sep { background: #1E3A5F; }
+    .ops-spacer { flex: 1 1 auto; }
+    .ops-clock { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+    .ops-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex: none;
+      background: #94A3B8; box-shadow: 0 0 0 3px rgba(148,163,184,.18);
+    }
+    .ops-dot.ok { background: #10B981; box-shadow: 0 0 0 3px rgba(16,185,129,.18); animation: opsBreathe 2.4s ease-in-out infinite; }
+    .ops-dot.degraded { background: #F59E0B; box-shadow: 0 0 0 3px rgba(245,158,11,.2); }
+    .ops-dot.down { background: #EF4444; box-shadow: 0 0 0 3px rgba(239,68,68,.2); }
+    @keyframes opsBreathe { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+    @media (max-width: 760px) {
+      .ops-pulse { padding: 6px 14px; gap: 8px; font-size: 11px; }
+      .ops-pulse .ops-clock { display: none; }
+    }
+    .ops-spark { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+    .ops-spark i {
+      display: block; width: 3px; border-radius: 1px; background: #10B981;
+      transition: height .3s ease, background .3s ease;
+    }
+    .ops-spark i.warn { background: #F59E0B; }
+    .ops-spark i.bad { background: #EF4444; }
+    @media (max-width: 760px) { .ops-spark { display: none; } }
+
+    /* ─── MOBILE FLOOR ───
+       The console was built desktop-first: 34px buttons and 9–10px labels are
+       fine with a mouse and unusable with a thumb. Lift the floor on small
+       screens only, so desktop density is untouched. */
+    @media (max-width: 800px) {
+      .btn, .btn-sm, .btn-primary, .btn-soft, .btn-danger,
+      .sidebar-logout, .skip-link, .drawer-close, .close-button {
+        min-height: 44px;
+      }
+      .btn-sm { padding-block: 10px; }
+      .close-button, .drawer-close { min-width: 44px; min-height: 44px; }
+      input, select, textarea { min-height: 44px; }
+      :where(p, .muted, .prompt, .pending-badge, .recipient-count,
+             .bubble, kbd, .nav-label, .field label,
+             .brand span, .preview-label span,
+             strong[style*="font-size:10px"]) {
+        /* !important is deliberate: :where() has zero specificity, so any
+           `.card p { font-size: 10px }` would otherwise win and the floor
+           would silently do nothing. */
+        font-size: max(12px, 0.75rem) !important;
+      }
+      /* Long ids, emails and URLs must not widen the page. */
+      :where(p, li, td, th, dd, .bubble, .prompt) { overflow-wrap: anywhere; }
+    }
   </style>
 </head>
 
 <body>
+
+<a class="skip-link" href="#main">Skip to content</a>
 
 <div id="toastStack" aria-live="polite"></div>
 
@@ -2056,6 +2193,7 @@
 
       <div class="top-actions">
         <button id="themeToggle" class="btn btn-sm" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+        <button id="densityToggle" class="btn btn-sm" title="Toggle row density" aria-label="Toggle row density" aria-pressed="false">⇕</button>
         <button id="refreshButton" class="btn btn-sm">
           ↻ <span class="optional-label">Refresh</span>
         </button>
@@ -2066,7 +2204,21 @@
       </div>
     </header>
 
-    <main class="content">
+    <div class="ops-pulse" id="opsPulse" role="status" aria-live="polite" aria-label="Live platform status">
+      <span class="ops-dot" id="opsDot" aria-hidden="true"></span>
+      <span class="ops-item"><strong id="opsState">Connecting…</strong></span>
+      <span class="ops-sep" aria-hidden="true"></span>
+      <span class="ops-item">API <strong id="opsLatency">—</strong></span>
+      <span class="ops-spark" id="opsSpark" aria-hidden="true"></span>
+      <span class="ops-sep" aria-hidden="true"></span>
+      <span class="ops-item">Uptime <strong id="opsUptime">—</strong></span>
+      <span class="ops-sep" aria-hidden="true"></span>
+      <span class="ops-item">Next check <strong id="opsCountdown">—</strong></span>
+      <span class="ops-spacer"></span>
+      <span class="ops-item ops-clock" id="opsClock">—</span>
+    </div>
+
+    <main id="main" class="content">
 
       <!-- ================= DASHBOARD ================= -->
 
@@ -3321,6 +3473,66 @@
   </div>
 </div>
 
+  <!-- Bulk actions bar -->
+  <div id="bulkBar" class="bulk-bar">
+    <span id="bulkCount">0 selected</span>
+    <button id="bulkBan" class="btn btn-danger btn-sm">Ban</button>
+    <button id="bulkEmail" class="btn btn-soft btn-sm">Email</button>
+    <button id="bulkExport" class="btn btn-sm">Export CSV</button>
+    <button id="bulkClear" class="btn btn-sm">Clear</button>
+  </div>
+
+  <!-- Command palette -->
+  <div id="cmdkOverlay" class="cmdk-overlay" role="dialog" aria-label="Command palette">
+    <div class="cmdk">
+      <input id="cmdkInput" type="text" placeholder="Search users, lessons, or jump to..." autocomplete="off">
+      <div id="cmdkResults" class="cmdk-results"></div>
+      <div class="cmdk-foot"><span><kbd>↑↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
+    </div>
+  </div>
+
+  <!-- Keyboard shortcuts -->
+  <div id="keysOverlay" class="keys-overlay" role="dialog" aria-modal="true" aria-labelledby="keysTitle">
+    <div class="keys-card">
+      <h2 id="keysTitle">Keyboard shortcuts</h2>
+      <p>Work the console without leaving the keyboard.</p>
+      <div class="keys-row"><span>Command palette</span><kbd>Ctrl K</kbd></div>
+      <div class="keys-row"><span>This help</span><kbd>?</kbd></div>
+      <div class="keys-row"><span>Close dialog or drawer</span><kbd>Esc</kbd></div>
+      <div class="keys-row"><span>Toggle dark mode</span><kbd>Ctrl J</kbd></div>
+      <div class="keys-row"><span>Toggle density</span><kbd>Ctrl D</kbd></div>
+      <button id="keysClose" class="btn btn-primary keys-close">Got it</button>
+    </div>
+  </div>
+
+  <!-- User detail drawer -->
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+  <aside id="userDrawer" class="drawer" aria-label="User details">
+    <div class="drawer-head">
+      <div class="user-avatar" id="drawerAvatar">🎓</div>
+      <div>
+        <h3 id="drawerName">—</h3>
+        <small id="drawerEmail">—</small>
+      </div>
+      <button id="drawerClose" class="drawer-close" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-facts" id="drawerFacts"></div>
+      <div class="drawer-actions" id="drawerActions"></div>
+    </div>
+  </aside>
+
+  <!-- Lesson preview modal -->
+  <div id="previewOverlay" class="preview-overlay">
+    <div class="preview-modal">
+      <div class="preview-head">
+        <h3 id="previewTitle">Lesson preview</h3>
+        <button id="previewClose" class="preview-close" aria-label="Close">✕</button>
+      </div>
+      <div class="preview-body" id="previewBody"></div>
+    </div>
+  </div>
+
 <script>
 (() => {
   "use strict";
@@ -3767,6 +3979,7 @@
 
       return `
         <tr>
+          <td class="bulk-col"><input type="checkbox" data-bulk-user="${id}" aria-label="Select ${name}"></td>
           <td>
             <div class="user-cell">
               <div class="user-avatar">${icon}</div>
@@ -3838,6 +4051,7 @@
       <table>
         <thead>
           <tr>
+            <th class="bulk-col"><input type="checkbox" id="bulkSelectAll" aria-label="Select all users on this page"></th>
             <th data-sort="name">User <span class="sort-ind">↕</span></th>
             <th data-sort="role">Role <span class="sort-ind">↕</span></th>
             <th data-sort="status">Status <span class="sort-ind">↕</span></th>
@@ -6456,54 +6670,158 @@ ${body}
     }
   })();
 
+  /* ================= DENSITY + SHORTCUTS ================= */
+
+  function applyDensity(mode) {
+    document.documentElement.setAttribute("data-density", mode);
+    const btn = $("densityToggle");
+    if (btn) {
+      btn.textContent = mode === "compact" ? "▤" : "⇕";
+      btn.setAttribute("aria-pressed", mode === "compact" ? "true" : "false");
+    }
+    try { localStorage.setItem("hanverse_admin_density", mode); } catch (e) {}
+  }
+
+  applyDensity((function () {
+    try { return localStorage.getItem("hanverse_admin_density") || "comfortable"; } catch (e) { return "comfortable"; }
+  })());
+
+  $("densityToggle").addEventListener("click", () => {
+    applyDensity(document.documentElement.getAttribute("data-density") === "compact" ? "comfortable" : "compact");
+  });
+
+  const keysOverlay = $("keysOverlay");
+
+  function keysOpen() {
+    keysOverlay.classList.add("open");
+    $("keysClose").focus();
+  }
+
+  function keysClose() {
+    keysOverlay.classList.remove("open");
+  }
+
+  $("keysClose").addEventListener("click", keysClose);
+  keysOverlay.addEventListener("click", (event) => {
+    if (event.target === keysOverlay) keysClose();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName) || event.target.isContentEditable;
+    if (event.key === "Escape") {
+      // Escape closes whichever overlay is on top, wherever focus happens to be.
+      if ($("cmdkOverlay").classList.contains("open")) { cmdkClose(); return; }
+      if (keysOverlay.classList.contains("open")) { keysClose(); return; }
+      if ($("userDrawer").classList.contains("open")) { closeUserDrawer(); return; }
+      if ($("previewOverlay").classList.contains("open")) { $("previewOverlay").classList.remove("open"); return; }
+    }
+    if (event.key === "?" && !typing) {
+      event.preventDefault();
+      keysOverlay.classList.contains("open") ? keysClose() : keysOpen();
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "j") {
+      event.preventDefault();
+      $("themeToggle").click();
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "d") {
+      event.preventDefault();
+      $("densityToggle").click();
+    }
+  });
+
+  /* ─── OPS PULSE ───
+     Polls /api/health on a 30s cadence, measures round-trip latency, and
+     stops entirely while the tab is hidden so a background tab costs nothing. */
+  const OPS_INTERVAL = 30000;
+  const ops = { timer: null, tick: 0, latency: null, ok: null, history: [] };
+
+  function opsRender() {
+    const dot = $("opsDot");
+    const stateEl = $("opsState");
+    if (!dot || !stateEl) return;
+    const tone = ops.ok === null ? "" : ops.ok ? (ops.latency > 800 ? " degraded" : " ok") : " down";
+    dot.className = `ops-dot${tone}`;
+    stateEl.textContent = ops.ok === null
+      ? "Connecting..."
+      : ops.ok ? (ops.latency > 800 ? "Degraded" : "Operational") : "Unreachable";
+    $("opsLatency").textContent = ops.latency === null ? "—" : `${ops.latency} ms`;
+    opsSparkRender();
+  }
+
+  /* Latency sparkline: the last 12 probes, scaled against the worst sample so
+     a spike is visible at a glance without a chart library. */
+  function opsSparkRender() {
+    const host = $("opsSpark");
+    if (!host) return;
+    const samples = ops.history.slice(-12);
+    if (!samples.length) { host.replaceChildren(); return; }
+    const peak = Math.max(...samples, 1);
+    host.replaceChildren(...samples.map(value => {
+      const bar = document.createElement("i");
+      bar.style.height = `${Math.max(3, Math.round((value / peak) * 14))}px`;
+      if (value > 800) bar.className = "bad";
+      else if (value > 400) bar.className = "warn";
+      return bar;
+    }));
+    host.title = `Last ${samples.length} probes · peak ${peak} ms`;
+  }
+
+  async function opsProbe() {
+    const started = performance.now();
+    try {
+      const response = await fetch(`${API}/health`, { credentials: "same-origin", cache: "no-store" });
+      ops.latency = Math.round(performance.now() - started);
+      ops.ok = response.ok;
+      ops.history.push(ops.latency);
+      if (ops.history.length > 24) ops.history.shift();
+      if (response.ok) {
+        const body = await response.json().catch(() => null);
+        if (body && Number.isFinite(body.uptime_s)) {
+          const s = body.uptime_s;
+          $("opsUptime").textContent = s >= 86400
+            ? `${Math.floor(s / 86400)}d ${Math.floor((s % 86400) / 3600)}h`
+            : s >= 3600
+              ? `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`
+              : `${Math.floor(s / 60)}m`;
+        }
+      }
+    } catch {
+      ops.latency = null;
+      ops.ok = false;
+    }
+    ops.tick = OPS_INTERVAL / 1000;
+    opsRender();
+  }
+
+  function opsStart() {
+    if (ops.timer) return;
+    opsProbe();
+    ops.timer = setInterval(() => {
+      if (document.hidden) return;
+      ops.tick -= 1;
+      if (ops.tick <= 0) { opsProbe(); return; }
+      const el = $("opsCountdown");
+      if (el) el.textContent = `${ops.tick}s`;
+    }, 1000);
+  }
+
+  function opsStop() {
+    if (ops.timer) { clearInterval(ops.timer); ops.timer = null; }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) opsStop(); else opsStart();
+  });
+
+  setInterval(() => {
+    const el = $("opsClock");
+    if (el) el.textContent = new Date().toLocaleTimeString("en-KE", { hour12: false });
+  }, 1000);
+
+  opsStart();
+
 })();
 </script>
-
-  <!-- User detail drawer -->
-  <div id="drawerOverlay" class="drawer-overlay"></div>
-  <aside id="userDrawer" class="drawer" aria-label="User details">
-    <div class="drawer-head">
-      <div class="user-avatar" id="drawerAvatar">🎓</div>
-      <div>
-        <h3 id="drawerName">—</h3>
-        <small id="drawerEmail">—</small>
-      </div>
-      <button id="drawerClose" class="drawer-close" aria-label="Close">✕</button>
-    </div>
-    <div class="drawer-body">
-      <div class="drawer-facts" id="drawerFacts"></div>
-      <div class="drawer-actions" id="drawerActions"></div>
-    </div>
-  </aside>
-
-  <!-- Lesson preview modal -->
-  <div id="previewOverlay" class="preview-overlay">
-    <div class="preview-modal">
-      <div class="preview-head">
-        <h3 id="previewTitle">Lesson preview</h3>
-        <button id="previewClose" class="preview-close" aria-label="Close">✕</button>
-      </div>
-      <div class="preview-body" id="previewBody"></div>
-    </div>
-  </div>
-
-  <!-- Bulk actions bar -->
-  <div id="bulkBar" class="bulk-bar">
-    <span id="bulkCount">0 selected</span>
-    <button id="bulkBan" class="btn btn-danger btn-sm">Ban</button>
-    <button id="bulkEmail" class="btn btn-soft btn-sm">Email</button>
-    <button id="bulkExport" class="btn btn-sm">Export CSV</button>
-    <button id="bulkClear" class="btn btn-sm">Clear</button>
-  </div>
-
-  <!-- Command palette -->
-  <div id="cmdkOverlay" class="cmdk-overlay" role="dialog" aria-label="Command palette">
-    <div class="cmdk">
-      <input id="cmdkInput" type="text" placeholder="Search users, lessons, or jump to…" autocomplete="off">
-      <div id="cmdkResults" class="cmdk-results"></div>
-      <div class="cmdk-foot"><span><kbd>↑↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
-    </div>
-  </div>
 
 </body>
 </html>
