@@ -466,9 +466,32 @@ exports.handler = async (event) => {
                         plan:
                             requestedPlan
 
+                    },
+
+                    /* 7-day trial. The card is collected up front and
+                       authorised for $0 to prove it is valid; the first
+                       real charge lands on day 7 unless the learner
+                       cancels before then. */
+                    trial_period_days: 7,
+
+                    trial_settings: {
+
+                        end_behavior: {
+
+                            missing_payment_method:
+                                'cancel'
+
+                        }
+
                     }
 
                 },
+
+                /* Collect a card even though the trial is free, so the
+                   $0 authorisation can run and the renewal has a
+                   payment method on file. */
+                payment_method_collection:
+                    'always',
 
 
                 success_url:

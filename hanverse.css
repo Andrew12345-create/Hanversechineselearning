@@ -827,6 +827,39 @@ h1, h2, h3 { font-family: var(--font-head); }
   body[data-topnav="keep"] .nav:not(.nav-auth) .nav-actions { margin-left: auto; }
 }
 
+/* ─── ICONS ───
+   Sprite symbols live in assets/icons/hanverse-icons.svg and are injected by
+   icons.js. Icons inherit text colour via currentColor, so a hover or theme
+   change needs no second asset. Hidden until the sprite mounts to avoid an
+   empty box where a glyph belongs. */
+.icon {
+  width: 1em; height: 1em;
+  display: inline-block; flex-shrink: 0;
+  vertical-align: -0.125em;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; transition: opacity .15s ease;
+}
+html.icons-ready .icon { opacity: 1; }
+html.icons-failed .icon { display: none; }
+
+.icon-sm { width: .875em; height: .875em; }
+.icon-lg { width: 1.25em; height: 1.25em; }
+.icon-xl { width: 1.75em; height: 1.75em; }
+
+/* A tile behind an icon, used by landing-page zone cards. */
+.icon-tile {
+  display: inline-grid; place-items: center;
+  width: 44px; height: 44px; border-radius: var(--r-sm);
+  background: var(--blue-50); color: var(--blue);
+  transition: background .2s, color .2s, transform .2s var(--ease-out);
+}
+.icon-tile .icon { width: 22px; height: 22px; }
+.icon-tile.coral { background: var(--coral-50); color: var(--coral); }
+.icon-tile.teal { background: var(--teal-50); color: var(--teal); }
+.icon-tile.amber { background: var(--amber-50); color: var(--amber); }
+.icon-tile.purple { background: var(--purple-50); color: var(--purple); }
+
 /* ─── RESPONSIVE (nav + footer) ─── */
 @media (max-width: 640px) {
   .container { width: calc(100% - 24px); }

@@ -19,7 +19,7 @@ const redirects = read('netlify.toml');
 
 test('sitemap has a valid urlset root', /^<\?xml[^>]+>\s*<urlset\b/.test(sitemap));
 const PUBLIC_PAGES = [
-  '/', '/explore.html', '/dictionary.html', '/adventures.html', '/pricing.html',
+  '/', '/explore.html', '/dictionary.html', '/adventures.html', '/parents.html', '/pricing.html',
   '/about.html', '/faq.html', '/contact.html', '/compliance.html', '/privacy.html',
   '/terms.html', '/cookie-policy.html', '/refund-policy.html'
 ];

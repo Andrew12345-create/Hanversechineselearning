@@ -23,9 +23,10 @@
 <link rel="icon" href="Hanverse-logo2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="assets/mascot/states/hanpan-happy.png">
+<link rel="preload" as="image" href="assets/mascot/states/hanpan-happy-400.webp" type="image/webp">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="hanverse.css?v=2">
+<script src="icons.js?v=1" defer></script>
 <script src="js/auth-fetch.js?v=1"></script>
 <style>
 :root{--muted:#5D7A9A;--bg:#F5F9FF;--line:#D5E3F0;--green:#16A34A;--gold:#F59E0B;--purple:#8B5CF6;--shadow:0 16px 48px rgba(15,35,64,.12)}
@@ -54,28 +55,13 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<nav class="nav" id="navbar" role="navigation" aria-label="Main navigation">
-  <a class="brand" href="index.html" aria-label="HanVerse home">
-    <img src="Hanverse-logo2.png" alt="HanVerse logo" width="38" height="38">
-    <span>HanVerse</span>
-  </a>
-  <div class="nav-links">
-    <a href="learn.html">Learn</a>
-    <a href="explore.html">Explore</a>
-    <a href="practice.html">Practice</a>
-    <a href="roadmap.html">Roadmap</a>
-    <a href="parents.html">Parents</a>
-  </div>
-  <div class="nav-actions">
-    <a class="nav-user" href="profile.html"><span class="avatar" id="avatar">👤</span><span id="userName">Learner</span></a>
-  </div>
-</nav>
+<div id="app-nav"></div>
 
-<section class="loading" id="loading"><div><img src="assets/mascot/states/hanpan-happy.png" width="105" height="105" fetchpriority="high" decoding="async" alt="HanPan"><div class="spinner"></div><h2>HanPan is mapping your journey…</h2><p>Loading your lessons and saved progress.</p></div></section>
-<section class="error" id="error"><div class="errorbox"><img src="assets/mascot/states/hanpan-thinking.png" width="105" height="105" alt="HanPan thinking" loading="lazy" decoding="async"><h2>We couldn't load your roadmap.</h2><p id="errorText">Please try again.</p><button class="lesson-btn retry" id="retry">Try again</button></div></section>
+<section class="loading" id="loading"><div><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-happy-200.webp 200w, assets/mascot/states/hanpan-happy-400.webp 400w, assets/mascot/states/hanpan-happy-800.webp 800w" sizes="105px"><img src="assets/mascot/states/hanpan-happy.png" width="105" height="105" fetchpriority="high" decoding="async" alt="HanPan"></picture><div class="spinner"></div><h2>HanPan is mapping your journey…</h2><p>Loading your lessons and saved progress.</p></div></section>
+<section class="error" id="error"><div class="errorbox"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-thinking-200.webp 200w, assets/mascot/states/hanpan-thinking-400.webp 400w, assets/mascot/states/hanpan-thinking-800.webp 800w" sizes="105px"><img src="assets/mascot/states/hanpan-thinking.png" width="105" height="105" alt="HanPan thinking" loading="lazy" decoding="async"></picture><h2>We couldn't load your roadmap.</h2><p id="errorText">Please try again.</p><button class="lesson-btn retry" id="retry">Try again</button></div></section>
 
 <main id="main" hidden><div class="wrap">
-<section class="hero"><div><div class="eyebrow">YOUR HANVERSE ROADMAP</div><h1>See where you're going.</h1><p id="heroCopy">Your lessons become a clear path. Complete one step, unlock the next and keep moving forward.</p><div class="hero-meta"><span class="chip" id="xpChip">⭐ 0 XP</span><span class="chip" id="streakChip">🔥 0 day streak</span><span class="chip" id="levelChip">YCT 1</span></div></div><div class="hero-art"><img src="assets/mascot/states/hanpan-happy.png" width="190" height="190" fetchpriority="high" decoding="async" alt="HanPan"><div class="speech" id="speech">One lesson at a time. You've got this!</div></div></section>
+<section class="hero"><div><div class="eyebrow">YOUR HANVERSE ROADMAP</div><h1>See where you're going.</h1><p id="heroCopy">Your lessons become a clear path. Complete one step, unlock the next and keep moving forward.</p><div class="hero-meta"><span class="chip" id="xpChip">⭐ 0 XP</span><span class="chip" id="streakChip">🔥 0 day streak</span><span class="chip" id="levelChip">YCT 1</span></div></div><div class="hero-art"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-happy-200.webp 200w, assets/mascot/states/hanpan-happy-400.webp 400w, assets/mascot/states/hanpan-happy-800.webp 800w" sizes="190px"><img src="assets/mascot/states/hanpan-happy.png" width="190" height="190" fetchpriority="high" decoding="async" alt="HanPan"></picture><div class="speech" id="speech">One lesson at a time. You've got this!</div></div></section>
 
 <section class="next-step" aria-labelledby="nextStepTitle"><div class="next-step-icon" id="nextStepIcon" aria-hidden="true">🧭</div><div class="next-step-copy"><div class="kicker">YOUR NEXT BEST STEP</div><h2 id="nextStepTitle">Finding your next step…</h2><p id="nextStepCopy">HanPan is checking your saved learning progress.</p></div><a class="next-step-link" id="nextStepLink" href="learn.html">Continue →</a></section>
 
@@ -115,6 +101,9 @@
     </div>
   </div>
 </footer>
+
+<div id="app-footer"></div>
+<script src="shared-nav.js"></script>
 
 <script src="hanverse.js?v=1"></script>
 <script src="features-client.js?v=1"></script>

@@ -19,10 +19,11 @@
 <link rel="icon" type="image/png" href="Hanverse-logo2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="assets/mascot/states/hanpan-waving.png" fetchpriority="high">
-<link rel="preload" as="image" href="assets/mascot/states/hanpan-happy.png">
+<link rel="preload" as="image" href="assets/mascot/states/hanpan-waving-400.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/mascot/states/hanpan-happy-400.webp" type="image/webp">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="hanverse.css">
+<script src="icons.js?v=1" defer></script>
 <script src="js/auth-fetch.js"></script>
 
 <style>
@@ -598,10 +599,12 @@ main { padding-top: 100px; }
   width: 54px; height: 54px; border-radius: 16px;
   background: var(--white); border: 1.5px solid var(--line);
   display: grid; place-items: center; font-size: 26px;
+  color: var(--blue);
   box-shadow: var(--shadow-xs);
-  transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s, color .3s;
 }
-.world-zone:hover .zone-icon-wrap { transform: scale(1.2) rotate(-6deg); box-shadow: var(--shadow-sm); }
+.zone-icon-wrap svg { width: 26px; height: 26px; display: block; }
+.world-zone:hover .zone-icon-wrap { transform: scale(1.2) rotate(-6deg); box-shadow: var(--shadow-sm); color: var(--coral); }
 
 .world-zone h3 { font-family: var(--font-head); font-size: 21px; color: var(--navy); margin-top: 17px; }
 .world-zone p { color: var(--muted); font-size: 13px; line-height: 1.65; margin-top: 6px; max-width: 280px; }
@@ -613,9 +616,10 @@ main { padding-top: 100px; }
 }
 .world-zone:hover .zone-link { gap: 10px; }
 
-.zone-panda { position: absolute; right: 8px; bottom: 4px; width: 70px; height: 70px; opacity: .25; pointer-events: none; transition: opacity .3s, transform .3s; }
+.zone-panda { position: absolute; right: 8px; bottom: 4px; width: 70px; height: 70px; opacity: .92; pointer-events: none; transition: opacity .3s, transform .3s; }
+.zone-panda picture { display: block; width: 100%; height: 100%; }
 .zone-panda img { width: 100%; height: 100%; object-fit: contain; }
-.world-zone:hover .zone-panda { opacity: .5; transform: translateY(-6px) scale(1.1); }
+.world-zone:hover .zone-panda { opacity: 1; transform: translateY(-6px) scale(1.1); }
 
 /* Shimmer overlay on cards */
 .world-zone::after {
@@ -1078,7 +1082,7 @@ footer { padding: 32px 0 48px; background: var(--white); border-top: 1px solid v
 <!-- LOADING -->
 <div class="route-loading" id="routeLoading" aria-hidden="true">
   <div class="loading-inner">
-    <img class="loading-panda-img" src="assets/mascot/states/hanpan-idle.png" alt="HanPan" width="72" height="72" decoding="async" loading="lazy" decoding="async">
+    <picture><source type="image/webp" srcset="assets/mascot/states/hanpan-idle-200.webp 200w, assets/mascot/states/hanpan-idle-400.webp 400w, assets/mascot/states/hanpan-idle-800.webp 800w" sizes="72px"><img class="loading-panda-img" src="assets/mascot/states/hanpan-idle.png" alt="HanPan" width="72" height="72" decoding="async" loading="lazy" decoding="async"></picture>
     <p>Opening your HanVerse…</p>
   </div>
 </div>
@@ -1207,40 +1211,40 @@ footer { padding: 32px 0 48px; background: var(--white); border-top: 1px solid v
     </div>
     <div class="worlds-grid stagger-children">
       <article class="world-zone">
-        <div class="zone-icon-wrap">📚</div><h3>Learn</h3>
+        <div class="zone-icon-wrap"><svg class="icon" aria-hidden="true"><use href="#i-learn"/></svg></div><h3>Learn</h3>
         <p>Structured lessons, vocabulary, and step-by-step practice built around the YCT curriculum.</p>
-        <a class="zone-link" href="https://learn-hanverse.netlify.app/learn.html">Enter Learning →</a>
-        <div class="zone-panda"><img src="assets/mascot/states/hanpan-thinking.png" alt="" width="70" height="70" loading="lazy" decoding="async"></div>
+        <a class="zone-link" href="https://learn-hanverse.netlify.app/learn.html">Begin Learning →</a>
+        <div class="zone-panda"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-thinking-200.webp 200w, assets/mascot/states/hanpan-thinking-400.webp 400w, assets/mascot/states/hanpan-thinking-800.webp 800w" sizes="70px"><img src="assets/mascot/states/hanpan-thinking.png" alt="" width="70" height="70" loading="lazy" decoding="async"></picture></div>
       </article>
       <article class="world-zone">
-        <div class="zone-icon-wrap">🎮</div><h3>Play</h3>
+        <div class="zone-icon-wrap"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></div><h3>Play</h3>
         <p>Turn language practice into challenges that make recall feel rewarding and fun.</p>
-        <a class="zone-link" href="https://learn-hanverse.netlify.app/practice.html">Enter Play →</a>
-        <div class="zone-panda"><img src="assets/mascot/states/hanpan-happy.png" alt="" width="70" height="70" loading="lazy" decoding="async"></div>
+        <a class="zone-link" href="https://learn-hanverse.netlify.app/practice.html">Begin Play →</a>
+        <div class="zone-panda"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-happy-200.webp 200w, assets/mascot/states/hanpan-happy-400.webp 400w, assets/mascot/states/hanpan-happy-800.webp 800w" sizes="70px"><img src="assets/mascot/states/hanpan-happy.png" alt="" width="70" height="70" loading="lazy" decoding="async"></picture></div>
       </article>
       <article class="world-zone">
-        <div class="zone-icon-wrap">🌏</div><h3>Explore</h3>
+        <div class="zone-icon-wrap"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg></div><h3>Explore</h3>
         <p>Discover Chinese culture, places, food, history and real-world Mandarin.</p>
         <a class="zone-link" href="https://learn-hanverse.netlify.app/explore.html">Explore the World →</a>
-        <div class="zone-panda"><img src="assets/mascot/states/hanpan-idle.png" alt="" width="70" height="70" loading="lazy" decoding="async"></div>
+        <div class="zone-panda"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-idle-200.webp 200w, assets/mascot/states/hanpan-idle-400.webp 400w, assets/mascot/states/hanpan-idle-800.webp 800w" sizes="70px"><img src="assets/mascot/states/hanpan-idle.png" alt="" width="70" height="70" loading="lazy" decoding="async"></picture></div>
       </article>
       <article class="world-zone">
-        <div class="zone-icon-wrap">📖</div><h3>Stories</h3>
+        <div class="zone-icon-wrap"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></div><h3>Stories</h3>
         <p>Meet Mandarin through memorable stories, videos and visual learning experiences.</p>
         <a class="zone-link" href="https://learn-hanverse.netlify.app/learn.html">Discover Stories →</a>
-        <div class="zone-panda"><img src="assets/mascot/states/hanpan-listening.png" alt="" width="70" height="70" loading="lazy" decoding="async"></div>
+        <div class="zone-panda"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-listening-200.webp 200w, assets/mascot/states/hanpan-listening-400.webp 400w" sizes="70px"><img src="assets/mascot/states/hanpan-listening.png" alt="" width="70" height="70" loading="lazy" decoding="async"></picture></div>
       </article>
       <article class="world-zone">
-        <div class="zone-icon-wrap">🐼</div><h3>Panda</h3>
+        <div class="zone-icon-wrap"><svg class="icon" aria-hidden="true"><use href="#i-panda"/></svg></div><h3>Panda</h3>
         <p>Ask questions, practise Chinese and build confidence with your Panda learning buddy.</p>
         <a class="zone-link" href="https://learn-hanverse.netlify.app/talk.html">Meet Panda →</a>
-        <div class="zone-panda"><img src="assets/mascot/states/hanpan-waving.png" alt="" width="70" height="70" loading="lazy" decoding="async"></div>
+        <div class="zone-panda"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-waving-200.webp 200w, assets/mascot/states/hanpan-waving-400.webp 400w, assets/mascot/states/hanpan-waving-800.webp 800w" sizes="70px"><img src="assets/mascot/states/hanpan-waving.png" alt="" width="70" height="70" loading="lazy" decoding="async"></picture></div>
       </article>
       <article class="world-zone">
-        <div class="zone-icon-wrap">🏆</div><h3>Achievements</h3>
+        <div class="zone-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5V7a3 3 0 0 0 3 3M17 5.5h2.5V7a3 3 0 0 1-3 3"/><path d="M12 14v3M8.5 20h7"/></svg></div><h3>Achievements</h3>
         <p>Watch your XP, streaks, lessons and milestones grow as you move through HanVerse.</p>
         <a class="zone-link" href="https://learn-hanverse.netlify.app/profile.html">See My Progress →</a>
-        <div class="zone-panda"><img src="assets/mascot/states/hanpan-happy.png" alt="" width="70" height="70" loading="lazy" decoding="async"></div>
+        <div class="zone-panda"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-happy-200.webp 200w, assets/mascot/states/hanpan-happy-400.webp 400w, assets/mascot/states/hanpan-happy-800.webp 800w" sizes="70px"><img src="assets/mascot/states/hanpan-happy.png" alt="" width="70" height="70" loading="lazy" decoding="async"></picture></div>
       </article>
     </div>
   </div>
@@ -1438,7 +1442,7 @@ footer { padding: 32px 0 48px; background: var(--white); border-top: 1px solid v
     </div>
     <div class="snapshot-card">
       <div class="snapshot-header">
-        <div class="snap-avatar"><img src="assets/mascot/states/hanpan-idle.png" alt="HanPan" width="52" height="52" loading="lazy" decoding="async"></div>
+        <div class="snap-avatar"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-idle-200.webp 200w, assets/mascot/states/hanpan-idle-400.webp 400w, assets/mascot/states/hanpan-idle-800.webp 800w" sizes="52px"><img src="assets/mascot/states/hanpan-idle.png" alt="HanPan" width="52" height="52" loading="lazy" decoding="async"></picture></div>
         <div class="snap-meta">
           <strong>Learning snapshot</strong>
           <small id="snapshotLabel">Live account data when signed in</small>

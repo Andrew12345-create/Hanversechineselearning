@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="hanverse.css?v=2">
+<script src="icons.js?v=1" defer></script>
 <script src="js/auth-fetch.js?v=1"></script>
 <style>
 /* =========================================================
@@ -198,7 +199,7 @@ img{max-width:100%;display:block}
   padding:0 18px;
   border-radius:var(--r-sm);
   font-weight:800;
-  font-size:12px;
+  font-size:12.5px;
   transition:.22s var(--ease);
 }
 .btn.primary{color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue-deep));box-shadow:0 10px 22px rgba(37,99,235,.24)}
@@ -476,27 +477,11 @@ img{max-width:100%;display:block}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<nav class="nav" id="navbar" role="navigation" aria-label="Main navigation">
-  <a class="brand" href="index.html" aria-label="HanVerse home">
-    <img src="Hanverse-logo2.png" alt="HanVerse logo" width="38" height="38">
-    <span>HanVerse</span>
-  </a>
-  <div class="nav-links">
-    <a href="learn.html">Learn</a>
-    <a href="explore.html">Explore</a>
-    <a href="practice.html">Practice</a>
-    <a href="roadmap.html">Roadmap</a>
-    <a href="parents.html">Parents</a>
-  </div>
-  <div class="nav-actions">
-    <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">☾</button>
-    <button class="logout-btn" id="logoutBtn">Log Out</button>
-  </div>
-</nav>
+<div id="app-nav"></div>
 
 <main class="page" id="main">
   <section class="hero" id="hero">
-    <img class="hero-panda" src="assets/mascot/states/hanpan-waving.png" alt="" onerror="this.style.display='none'" loading="lazy" decoding="async">
+    <picture><source type="image/webp" srcset="assets/mascot/states/hanpan-waving-200.webp 200w, assets/mascot/states/hanpan-waving-400.webp 400w, assets/mascot/states/hanpan-waving-800.webp 800w" sizes="96px"><img class="hero-panda" src="assets/mascot/states/hanpan-waving.png" alt="" onerror="this.style.display='none'" loading="lazy" decoding="async"></picture>
     <div class="avatar-wrap">
       <div class="avatar" id="avatar" aria-label="Profile picture">🐼</div>
     </div>
@@ -621,7 +606,7 @@ img{max-width:100%;display:block}
       </section>
 
       <section class="card panda-card">
-        <img class="panda-art" src="assets/mascot/states/hanpan-waving.png" alt="Panda" onerror="this.style.display='none'" loading="lazy" decoding="async">
+        <picture><source type="image/webp" srcset="assets/mascot/states/hanpan-waving-200.webp 200w, assets/mascot/states/hanpan-waving-400.webp 400w, assets/mascot/states/hanpan-waving-800.webp 800w" sizes="96px"><img class="panda-art" src="assets/mascot/states/hanpan-waving.png" alt="Panda" onerror="this.style.display='none'" loading="lazy" decoding="async"></picture>
         <h3>Ask Panda 🐼</h3>
         <p>Your real HanVerse AI tutor. Ask about Mandarin words, tones, characters or YCT-style practice.</p>
         <form class="panda-input" id="pandaForm">
@@ -654,6 +639,9 @@ img{max-width:100%;display:block}
 </main>
 
 <div class="toast" id="toast"></div>
+
+<div id="app-footer"></div>
+<script src="shared-nav.js"></script>
 
 <script src="hanverse.js?v=1"></script>
 <script src="nav-user.js?v=1"></script>

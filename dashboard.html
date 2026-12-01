@@ -5,12 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Dashboard — HanVerse</title>
 <link rel="canonical" href="https://learn-hanverse.netlify.app/dashboard.html">
+<meta name="description" content="Your HanVerse dashboard: streak, XP, daily goals and the lessons waiting for you today.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HanVerse">
+<meta property="og:title" content="My Dashboard | HanVerse">
+<meta property="og:description" content="Your HanVerse dashboard: streak, XP, daily goals and the lessons waiting for you today.">
+<meta property="og:image" content="https://learn-hanverse.netlify.app/assets/mascot/states/hanpan-happy.png">
+<meta property="og:url" content="https://learn-hanverse.netlify.app/dashboard.html">
 <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#2563EB">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="hanverse.css?v=2">
+<script src="icons.js?v=1" defer></script>
     <script>try { if (localStorage.getItem("hanverse_theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
     <style>
         .dash-wrap { max-width: 1060px; margin: 0 auto; padding: 18px 16px 120px; display: grid; gap: 16px; }
@@ -128,25 +136,10 @@
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <nav class="nav" id="navbar" role="navigation" aria-label="Main navigation">
-        <a class="brand" href="dashboard.html" aria-label="HanVerse home">
-            <img src="Hanverse-logo2.png" alt="HanVerse logo" width="38" height="38">
-            <span>HanVerse</span>
-        </a>
-        <div class="nav-links">
-            <a href="learn.html">Learn</a>
-            <a href="explore.html">Explore</a>
-            <a href="practice.html">Practice</a>
-            <a href="roadmap.html">Roadmap</a>
-            <a href="parents.html">Parents</a>
-        </div>
-        <div class="nav-actions">
-            <a class="nav-user" href="profile.html"><span class="avatar" id="avatar">👤</span><span id="userName">Learner</span></a>
-        </div>
-    </nav>
+    <div id="app-nav"></div>
     <main class="dash-wrap" id="main">
         <section class="hero">
-            <div class="panda"><img src="assets/mascot/states/hanpan-waving.png" alt="HanPan" width="52" height="52"></div>
+            <div class="panda"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-waving-200.webp 200w, assets/mascot/states/hanpan-waving-400.webp 400w, assets/mascot/states/hanpan-waving-800.webp 800w" sizes="52px"><img src="assets/mascot/states/hanpan-waving.png" alt="HanPan" width="52" height="52"></picture></div>
             <div style="flex:1">
                 <h1 id="greet">Hi! 👋</h1>
                 <p id="greetSub">Let's see what you did this week.</p>
@@ -270,7 +263,8 @@
 
     <script src="notifications-client.js?v=1"></script>
     <script src="bottom-nav.js?v=1"></script>
-    <script src="shared-nav.js?v=1"></script>
+        <div id="app-footer"></div>
+<script src="shared-nav.js?v=1"></script>
     <script src="nav-user.js?v=1"></script>
     <script src="hanverse.js?v=1"></script>
     <script>

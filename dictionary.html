@@ -5,11 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dictionary — HanVerse</title>
 <meta name="description" content="Search HanVerse words by hanzi, pinyin or meaning, and save the ones you want to practise.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HanVerse">
+<meta property="og:title" content="Mandarin Dictionary | HanVerse">
+<meta property="og:description" content="Search HanVerse words by hanzi, pinyin or meaning, and save the ones you want to practise.">
+<meta property="og:image" content="https://learn-hanverse.netlify.app/assets/mascot/states/hanpan-happy.png">
+<meta property="og:url" content="https://learn-hanverse.netlify.app/dictionary.html">
 <link rel="canonical" href="https://learn-hanverse.netlify.app/dictionary.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="hanverse.css?v=1">
+<script src="icons.js?v=1" defer></script>
 <style>
   .dict-hero { padding: clamp(36px, 5vw, 64px) 0 clamp(16px, 2vw, 24px); }
   .dict-hero h1 { font-family: var(--font-head); font-size: clamp(28px, 4.4vw, 46px); line-height: 1.05; letter-spacing: -.035em; color: var(--navy); margin: 10px 0 10px; }
@@ -72,6 +79,7 @@
   .dict-modal-tr { font-size: 13px; color: var(--soft); margin: 0 0 10px; }
   .dict-modal-mn { font-size: 14px; color: var(--muted); line-height: 1.6; margin: 0 0 16px; text-align: left; }
   .dict-modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .dict-saved-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
   .dict-card {
     background: var(--white); border: 1px solid var(--line); border-radius: var(--r-md);
     padding: 18px 18px 16px; box-shadow: var(--shadow-xs);
@@ -146,6 +154,10 @@
         <h2>Your saved words</h2>
         <p class="hint">Saved to your account, so they follow you to any device.</p>
         <div class="dict-grid" id="dictSaved" aria-live="polite"></div>
+        <div class="dict-saved-actions">
+          <button class="btn-ghost" type="button" id="dictReviewBtn">Add all to review</button>
+          <span class="hint" id="dictReviewStatus" role="status" aria-live="polite"></span>
+        </div>
       </section>
 
       <p class="hint dict-attribution" id="dictAttribution">
@@ -197,6 +209,8 @@
   var resultsEl = document.getElementById('dictResults');
   var savedSection = document.getElementById('dictSavedSection');
   var savedEl = document.getElementById('dictSaved');
+  var reviewBtn = document.getElementById('dictReviewBtn');
+  var reviewStatus = document.getElementById('dictReviewStatus');
   var form = document.getElementById('dictForm');
   var input = document.getElementById('dictQuery');
   var chips = Array.prototype.slice.call(document.querySelectorAll('.dict-chip'));
@@ -329,6 +343,23 @@
     }
     savedSection.hidden = false;
     savedEl.innerHTML = entries.map(card).join('');
+  }
+
+  function enrollSaved() {
+    reviewBtn.disabled = true;
+    reviewStatus.textContent = 'Adding to review...';
+    API.api('/dictionary/saves/review', { method: 'POST' })
+      .then(function (data) {
+        if (!data || data.success === false) throw new Error((data && data.error) || 'Could not add to review');
+        var n = data.enrolled || 0;
+        reviewStatus.textContent = n
+          ? n + (n === 1 ? ' word added to review.' : ' words added to review.')
+          : 'Those words are already in your review deck.';
+      })
+      .catch(function (error) {
+        reviewStatus.textContent = error.message || 'Could not add to review.';
+      })
+      .then(function () { reviewBtn.disabled = false; });
   }
 
   function loadSaved() {
@@ -627,6 +658,8 @@
     if (state.loading) return;
     search(true);
   });
+
+  if (reviewBtn) reviewBtn.addEventListener('click', enrollSaved);
 
   document.addEventListener('hanverse:session-expired', function () {
     state.signedIn = false;
