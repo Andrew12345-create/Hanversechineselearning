@@ -22,6 +22,14 @@ CREATE TABLE users (
     is_verified BOOLEAN NOT NULL DEFAULT FALSE,     -- email verified
     premium BOOLEAN NOT NULL DEFAULT FALSE,
     premium_until TIMESTAMP,
+    membership_plan VARCHAR(30) NOT NULL DEFAULT 'free',
+    membership_status VARCHAR(30) NOT NULL DEFAULT 'active',
+    stripe_customer_id VARCHAR(255),
+    stripe_subscription_id VARCHAR(255),
+    is_premium BOOLEAN NOT NULL DEFAULT FALSE,
+    trial_ends_at TIMESTAMPTZ,
+    trial_used BOOLEAN NOT NULL DEFAULT FALSE,
+    token_version INTEGER NOT NULL DEFAULT 0,
     current_yct INTEGER NOT NULL DEFAULT 1,         -- placement-locked YCT level
     current_hsk INTEGER NOT NULL DEFAULT 0,         -- HSK track position (0 = not started)
     chinese_level VARCHAR(20) NOT NULL DEFAULT 'YCT 1',  -- display string, mirrors current_yct
@@ -41,6 +49,49 @@ CREATE INDEX idx_email ON users(email);
 CREATE INDEX idx_username ON users(username);
 CREATE INDEX idx_users_role ON users(role);
 
+-- Parent and child profile tables. users.is_verified is email verification;
+-- parents.is_verified is the separate administrator safety-review decision.
+CREATE TABLE IF NOT EXISTS parents (
+    parent_id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
+    full_name VARCHAR(150),
+    email VARCHAR(255),
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    children_count INTEGER NOT NULL DEFAULT 0,
+    verified_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_parents_user ON parents(user_id);
+
+CREATE TABLE IF NOT EXISTS children (
+    child_id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
+    parent_id INTEGER REFERENCES parents(parent_id) ON DELETE SET NULL,
+    full_name VARCHAR(150),
+    age INTEGER,
+    level INTEGER NOT NULL DEFAULT 1,
+    username VARCHAR(50),
+    email VARCHAR(255),
+    password_hash VARCHAR(255),
+    current_yct INTEGER NOT NULL DEFAULT 1,
+    current_hsk INTEGER NOT NULL DEFAULT 0,
+    last_active DATE,
+    days_active INTEGER NOT NULL DEFAULT 0,
+    lessons_completed INTEGER NOT NULL DEFAULT 0,
+    achievements_count INTEGER NOT NULL DEFAULT 0,
+    progress_percentage NUMERIC(5,2) NOT NULL DEFAULT 0,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    classroom_allowed BOOLEAN NOT NULL DEFAULT TRUE,
+    share_classroom_profile BOOLEAN NOT NULL DEFAULT TRUE,
+    controls_updated_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_children_parent ON children(parent_id, is_active);
+CREATE INDEX IF NOT EXISTS idx_children_user ON children(user_id);
+
 -- Profile tables (exist in the live DB; created/maintained by server.js):
 --   parents(parent_id PK, user_id UNIQUE→users, full_name, email, is_verified=<admin safety review>, ...)
 --   children(child_id PK, user_id UNIQUE→users, parent_id→parents, child fields ...)
@@ -55,6 +106,8 @@ CREATE TABLE user_progress (
     lesson_id INTEGER NOT NULL,
     completed BOOLEAN DEFAULT FALSE,
     score INTEGER,
+    xp_earned INTEGER NOT NULL DEFAULT 0,
+    time_spent INTEGER NOT NULL DEFAULT 0,
     completed_at TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
@@ -130,3 +183,36 @@ CREATE TABLE vocabulary_progress (
 );
 
 CREATE INDEX idx_user_vocab ON vocabulary_progress(user_id, mastery_level);
+
+
+-- Persistent per-user AI usage counters; the runtime service also converges this table.
+CREATE TABLE IF NOT EXISTS ai_usage_daily (
+    user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    usage_date DATE NOT NULL,
+    task VARCHAR(40) NOT NULL,
+    calls INTEGER NOT NULL DEFAULT 0 CHECK (calls >= 0),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, usage_date, task)
+);
+CREATE INDEX IF NOT EXISTS idx_ai_usage_daily_date ON ai_usage_daily(usage_date);
+
+-- Subscription/payment ledger. Amounts are stored in major currency units.
+-- Runtime convergence in functions/payment-schema.cjs also upgrades existing DBs.
+CREATE TABLE IF NOT EXISTS payments (
+    payment_id BIGSERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    stripe_customer_id VARCHAR(255),
+    stripe_checkout_session_id VARCHAR(255) UNIQUE,
+    plan VARCHAR(30) NOT NULL DEFAULT 'free',
+    amount NUMERIC(10,2) NOT NULL DEFAULT 0,
+    currency VARCHAR(10) NOT NULL DEFAULT 'usd',
+    status VARCHAR(30) NOT NULL DEFAULT 'checkout_created',
+    stripe_subscription_id VARCHAR(255),
+    current_period_start TIMESTAMPTZ,
+    current_period_end TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_payments_user_created ON payments(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_payments_subscription ON payments(stripe_subscription_id);

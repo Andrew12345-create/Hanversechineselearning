@@ -1,16 +1,19 @@
 const { Pool } = require('pg');
 const Stripe = require('stripe');
+const { ensurePaymentSchema } = require('../lib/payment-schema.cjs');
 
 const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: process.env.DATABASE_URL || process.env.NEON_DATABASE_URL,
     ssl: {
         rejectUnauthorized: true
     }
 });
 
-const stripe = Stripe(
-    process.env.STRIPE_SECRET_KEY
-);
+const stripe = process.env.STRIPE_SECRET_KEY
+    ? Stripe(process.env.STRIPE_SECRET_KEY)
+    : null;
+
+const APP_BASE_URL = (process.env.PUBLIC_SITE_URL || process.env.URL || 'https://learn-hanverse.netlify.app').replace(/\/+$/, '');
 
 
 /* ============================================================
@@ -74,6 +77,10 @@ exports.handler = async (event) => {
             error: 'Method not allowed'
         });
 
+    }
+
+    if (!stripe) {
+        return json(503, { success: false, error: 'Payments are not configured on this server.' });
     }
 
 
@@ -184,6 +191,8 @@ exports.handler = async (event) => {
         const selectedPlan =
             PLANS[requestedPlan];
 
+        await ensurePaymentSchema(pool);
+
 
         /* ====================================================
            GET USER
@@ -200,8 +209,12 @@ exports.handler = async (event) => {
                     premium_until,
                     membership_plan,
                     membership_status,
+                    trial_ends_at,
+                    trial_used,
                     stripe_customer_id,
-                    stripe_subscription_id
+                    stripe_subscription_id,
+                    is_banned,
+                    COALESCE(token_version, 0) AS token_version
 
                 FROM users
 
@@ -234,99 +247,37 @@ exports.handler = async (event) => {
         const user =
             userResult.rows[0];
 
-
-        /* ====================================================
-           CURRENT MEMBERSHIP
-        ==================================================== */
-
-        let currentPlan =
-            user.membership_plan ||
-            'free';
-
-
-        /*
-         * Backwards compatibility with
-         * older Premium accounts.
-         */
-
-        if (
-            currentPlan === 'free' &&
-            user.premium === true
-        ) {
-
-            currentPlan =
-                'premium';
-
+        if (user.is_banned) {
+            return json(403, { success: false, error: 'This account cannot start a payment.' });
         }
-
-
-        let membershipActive =
-            user.membership_status === 'active';
-
-
-        /* ====================================================
-           EXPIRY CHECK
-        ==================================================== */
-
-        if (
-            membershipActive &&
-            user.premium_until
-        ) {
-
-            const expiry =
-                new Date(
-                    user.premium_until
-                );
-
-
-            if (
-                !Number.isNaN(
-                    expiry.getTime()
-                ) &&
-                expiry <= new Date()
-            ) {
-
-                membershipActive =
-                    false;
-
-            }
-
+        if (Number(decodedToken.tv || 0) !== Number(user.token_version || 0)) {
+            return json(401, { success: false, error: 'Session revoked. Please sign in again.' });
         }
 
 
         /* ====================================================
-           ONLY ONE PAID PLAN
+           CURRENT MEMBERSHIP — shared entitlement engine
         ==================================================== */
 
-        if (
-            currentPlan !== 'free' &&
-            membershipActive
-        ) {
+        const { computeEntitlement } = await import('./entitlements.js');
+        const entitlement = computeEntitlement(user);
+        const currentPlan = entitlement.plan === 'trial' ? 'premium' : entitlement.plan;
+        const membershipActive =
+            entitlement.active === true &&
+            entitlement.source !== 'trial' &&
+            entitlement.rank > 0;
 
-            const planName =
-                currentPlan === 'yct'
-                    ? 'YCT Course'
-                    : 'Premium';
-
-
+        // Active and past-due paid memberships remain protected from a
+        // second subscription. A no-card trial may still be upgraded.
+        if (membershipActive) {
+            const planName = currentPlan === 'yct' ? 'YCT Course' : 'Premium';
             return json(409, {
-
                 success: false,
-
-                code:
-                    'ACTIVE_MEMBERSHIP',
-
-                current_plan:
-                    currentPlan,
-
-                requested_plan:
-                    requestedPlan,
-
-                error:
-                    `You already have an active ${planName} membership. Only one paid membership can be active at a time.`
-
+                code: 'ACTIVE_MEMBERSHIP',
+                current_plan: currentPlan,
+                requested_plan: requestedPlan,
+                error: `You already have an active ${planName} membership. Only one paid membership can be active at a time.`
             });
-
         }
 
 
@@ -495,14 +446,14 @@ exports.handler = async (event) => {
 
 
                 success_url:
-                    'https://hanverse.netlify.app/payment.html?payment=success&plan='
+                    APP_BASE_URL + '/payment.html?payment=success&plan='
                     + encodeURIComponent(
                         requestedPlan
                     ),
 
 
                 cancel_url:
-                    'https://hanverse.netlify.app/payment.html?payment=cancelled'
+                    APP_BASE_URL + '/payment.html?payment=cancelled'
 
             });
 

@@ -93,7 +93,7 @@ console.log('▶ Permission granularity');
 test('dictionary read needs content.read', permissionFor({ path: '/admin/dictionary', method: 'GET' }) === 'content.read');
 test('dictionary create needs content.edit', permissionFor({ path: '/admin/dictionary', method: 'POST' }) === 'content.edit');
 test('dictionary review needs content.publish', permissionFor({ path: '/admin/dictionary/1/review', method: 'PATCH' }) === 'content.publish');
-test('retention purge needs system.manage', permissionFor({ path: '/admin/compliance/retention/purge', method: 'POST' }) === 'system.manage');
+test('retention purge needs audit.manage', permissionFor({ path: '/admin/compliance/retention/purge', method: 'POST' }) === 'audit.manage');
 test('unknown admin path stays unmapped', permissionFor({ path: '/admin/not-a-real-route', method: 'GET' }) === null);
 
 console.log('▶ Reauthentication on destructive admin writes');

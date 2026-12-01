@@ -6,6 +6,7 @@
    ========================================================= */
 import { upgradeParentDigestEmail } from './parent-digest-ai.js';
 import { computeEntitlement, hasAccess } from './entitlements.js';
+import { ensureAIUsageSchema } from './ai-helpers.js';
 import crypto from 'node:crypto';
 import rateLimit from 'express-rate-limit';
 
@@ -843,6 +844,7 @@ export function registerFeatureRoutes(router, pgPool, opts = {}) {
   router.get('/account/entitlement', requireAuth, async (req, res) => {
     try {
       await ensureFeatureSchema();
+      await ensureAIUsageSchema(pool);
       const uid_ = req.userId;
       const rows = await pool.query(
         `SELECT premium, premium_until, membership_plan, membership_status,
@@ -898,6 +900,7 @@ export function registerFeatureRoutes(router, pgPool, opts = {}) {
           vocabulary: await safe(`SELECT word, pinyin, meaning, mastery_level, review_count, last_reviewed FROM vocabulary_progress WHERE user_id = $1`)
         },
         reviews: await safe(`SELECT word, interval_days, ease, due_at, lapses FROM review_queue WHERE user_id = $1`),
+        ai_usage: await safe(`SELECT task, usage_date, calls FROM ai_usage_daily WHERE user_id = $1 ORDER BY usage_date DESC`),
         notifications: await safe(`SELECT title, message, type, is_read, created_at FROM notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT 500`),
         family_links: await safe(`SELECT parent_user_id, child_user_id, child_email, status, created_at, responded_at FROM account_links WHERE parent_user_id = $1 OR child_user_id = $1`)
       };
@@ -1456,7 +1459,7 @@ export function registerFeatureRoutes(router, pgPool, opts = {}) {
           digestAiPara = await upgradeParentDigestEmail(kids.map(k => {
             const row = rowsByKid.get(k.user_id) || {};
             return { name: k.full_name || ('Learner ' + k.user_id), weeklyXp: row.weekXp || 0, lessons: row.lessons || 0, streakDays: k.streak_days || 0 };
-          }));
+          }), { pool, userId: req.userId });
         } catch (e) { console.warn('digest ai:', e && e.message); }
 
         const html = `

@@ -7,25 +7,22 @@ import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 import serverless from 'serverless-http';
-import OpenAI from 'openai';
 import { registerFeatureRoutes, ensureFeatureSchema } from './features.js';
 import { computeEntitlement, hasAccess, PLAN_RANK, upgradeRequiredPayload } from './entitlements.js';
 import { registerAIRoutes } from './ai-routes.js';
-import { underLimit, markUsage } from './ai-helpers.js';
+import { consumeAIUsage, aiChat } from './ai-helpers.js';
 import { registerSecureGrading } from './secure-grading.js';
 import { registerWorldRoutes } from './world-routes.js';
 import { registerDictionaryRoutes, ensureDictionarySchema } from './dictionary.js';
-import { registerComplianceRoutes, ensureComplianceSchema } from './compliance.js';
+import { registerComplianceRoutes, ensureComplianceSchema, verifyTotp, decryptTotpSecret } from './compliance.js';
 import rateLimit from 'express-rate-limit';
+import paymentSchema from '../lib/payment-schema.cjs';
 import jwt from 'jsonwebtoken';
 
 dotenv.config();
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
-
 const { Pool } = pkg;
+const { ensurePaymentSchema } = paymentSchema;
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -38,6 +35,50 @@ function escapeHtml(value) {
 ========================================== */
 const app = express();
 const router = express.Router();
+
+// API requests wait for the core schema to finish converging on cold starts.
+// Optional feature/dictionary setup remains independently recoverable.
+let coreSchemaError = null;
+let coreSchemaReady = Promise.resolve();
+let featureSchemaError = null;
+let featureSchemaReady = Promise.resolve();
+let dictionarySchemaError = null;
+let dictionarySchemaReady = Promise.resolve();
+let paymentSchemaError = null;
+let paymentSchemaReady = Promise.resolve();
+router.use((req, res, next) => {
+  if (!pool) return next();
+  const path = String(req.path || '');
+  const featurePrefixes = [
+    '/quests', '/mission', '/streak', '/vocabulary', '/review', '/account',
+    '/placement', '/analytics', '/games', '/learning', '/leaderboard',
+    '/referrals', '/trial', '/admin/trial-emails', '/parents/digest',
+    '/classroom', '/pet', '/gems', '/hearts', '/achievements', '/goals'
+  ];
+  const needsFeatureSchema = featurePrefixes.some(prefix => path === prefix || path.startsWith(prefix + '/'));
+  const needsDictionarySchema = path === '/dictionary' || path.startsWith('/dictionary/') || path === '/admin/dictionary' || path.startsWith('/admin/dictionary/');
+  const needsPaymentSchema = path === '/admin/revenue';
+  const waits = [coreSchemaReady];
+  if (needsFeatureSchema) waits.push(featureSchemaReady);
+  if (needsDictionarySchema) waits.push(dictionarySchemaReady);
+  if (needsPaymentSchema) waits.push(paymentSchemaReady);
+
+  Promise.all(waits).then(() => {
+    if (coreSchemaError) {
+      return res.status(503).json({ success: false, error: 'HanVerse is preparing its database. Please retry shortly.' });
+    }
+    if (needsFeatureSchema && featureSchemaError) {
+      return res.status(503).json({ success: false, error: 'This learning service is temporarily preparing its database.' });
+    }
+    if (needsDictionarySchema && dictionarySchemaError) {
+      return res.status(503).json({ success: false, error: 'The dictionary is temporarily preparing its database.' });
+    }
+    if (needsPaymentSchema && paymentSchemaError) {
+      return res.status(503).json({ success: false, error: 'Payment reporting is temporarily preparing its database.' });
+    }
+    return next();
+  }).catch(() => res.status(503).json({ success: false, error: 'HanVerse database is temporarily unavailable.' }));
+});
 
 // Security middleware
 app.use(helmet({
@@ -101,20 +142,21 @@ if (databaseUrl) {
       connectionTimeoutMillis: 15000
     });
 
-    pool.query('SELECT 1')
+    coreSchemaReady = pool.query('SELECT 1')
       .then(() => {
         console.log('✅ Database connected');
         return ensureUserColumns();
       })
       .then(() => {
-        console.log('✅ User schema converged (role, current_yct, premium, counters)');
+        console.log('✅ User and progress schema converged');
         return ensureComplianceSchema(pool);
       })
       .then(() => {
-        console.log('✅ Compliance schema converged (consent, deletion, retention, MFA)');
+        console.log('✅ Core database schema converged (users, progress, compliance)');
       })
       .catch((error) => {
-        console.error('❌ Database connection failed:', error.message);
+        coreSchemaError = error;
+        console.error('❌ Core database schema initialization failed:', error.message);
       });
 
   } catch (error) {
@@ -147,6 +189,118 @@ async function ensureUserColumns() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS chinese_level VARCHAR(20) NOT NULL DEFAULT 'YCT 1';
     ALTER TABLE users ADD COLUMN IF NOT EXISTS lessons_completed INTEGER NOT NULL DEFAULT 0;
     ALTER TABLE users ADD COLUMN IF NOT EXISTS achievements_count INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS membership_plan VARCHAR(30) NOT NULL DEFAULT 'free';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS membership_status VARCHAR(30) NOT NULL DEFAULT 'active';
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id VARCHAR(255);
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_id VARCHAR(255);
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS is_premium BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS trial_used BOOLEAN NOT NULL DEFAULT FALSE;
+  `);
+  // Create the canonical family profile tables before feature modules
+  // attempt to add classroom controls or use parent-child relationships.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS parents (
+      parent_id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
+      full_name VARCHAR(150),
+      email VARCHAR(255),
+      is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      children_count INTEGER NOT NULL DEFAULT 0,
+      verified_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS children (
+      child_id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
+      parent_id INTEGER REFERENCES parents(parent_id) ON DELETE SET NULL,
+      full_name VARCHAR(150),
+      age INTEGER,
+      level INTEGER NOT NULL DEFAULT 1,
+      username VARCHAR(50),
+      email VARCHAR(255),
+      password_hash VARCHAR(255),
+      current_yct INTEGER NOT NULL DEFAULT 1,
+      current_hsk INTEGER NOT NULL DEFAULT 0,
+      last_active DATE,
+      days_active INTEGER NOT NULL DEFAULT 0,
+      lessons_completed INTEGER NOT NULL DEFAULT 0,
+      achievements_count INTEGER NOT NULL DEFAULT 0,
+      progress_percentage NUMERIC(5,2) NOT NULL DEFAULT 0,
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      classroom_allowed BOOLEAN NOT NULL DEFAULT TRUE,
+      share_classroom_profile BOOLEAN NOT NULL DEFAULT TRUE,
+      controls_updated_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_parents_user ON parents(user_id);
+  `);
+  await pool.query(`
+    ALTER TABLE parents ADD COLUMN IF NOT EXISTS full_name VARCHAR(150);
+    ALTER TABLE parents ADD COLUMN IF NOT EXISTS email VARCHAR(255);
+    ALTER TABLE parents ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE parents ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
+    ALTER TABLE parents ADD COLUMN IF NOT EXISTS children_count INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE parents ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
+    ALTER TABLE parents ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+    ALTER TABLE parents ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS parent_id INTEGER REFERENCES parents(parent_id) ON DELETE SET NULL;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS full_name VARCHAR(150);
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS age INTEGER;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS username VARCHAR(50);
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS email VARCHAR(255);
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255);
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS classroom_allowed BOOLEAN NOT NULL DEFAULT TRUE;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS share_classroom_profile BOOLEAN NOT NULL DEFAULT TRUE;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS controls_updated_at TIMESTAMPTZ;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS current_yct INTEGER NOT NULL DEFAULT 1;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS current_hsk INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS last_active DATE;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS days_active INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS lessons_completed INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS achievements_count INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS progress_percentage NUMERIC(5,2) NOT NULL DEFAULT 0;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
+    ALTER TABLE children ADD COLUMN IF NOT EXISTS level INTEGER NOT NULL DEFAULT 1;
+    CREATE INDEX IF NOT EXISTS idx_children_parent ON children(parent_id, is_active);
+    CREATE INDEX IF NOT EXISTS idx_children_user ON children(user_id);
+    DO $family_migration$
+    BEGIN
+      IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'children'
+          AND column_name = 'parent_user_id'
+      ) THEN
+        EXECUTE 'UPDATE children c
+                   SET parent_id = p.parent_id
+                  FROM parents p
+                 WHERE p.user_id = c.parent_user_id
+                   AND c.parent_id IS NULL';
+      END IF;
+    END
+    $family_migration$;
+  `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS user_progress (
+      progress_id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+      course_type VARCHAR(10) NOT NULL CHECK (course_type IN ('YCT', 'HSK')),
+      course_level INTEGER NOT NULL,
+      lesson_id INTEGER NOT NULL,
+      completed BOOLEAN DEFAULT FALSE,
+      score INTEGER,
+      xp_earned INTEGER NOT NULL DEFAULT 0,
+      time_spent INTEGER NOT NULL DEFAULT 0,
+      completed_at TIMESTAMP
+    );
+    ALTER TABLE user_progress ADD COLUMN IF NOT EXISTS xp_earned INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE user_progress ADD COLUMN IF NOT EXISTS time_spent INTEGER NOT NULL DEFAULT 0;
   `);
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_users_role ON users(role)`);
   // Backfill: every user with a parents-table row is a parent, every user
@@ -216,6 +370,8 @@ function ensurePool(res) {
 }
 
 function safeUser(user) {
+  const entitlement = computeEntitlement(user);
+  const premiumAccess = entitlement.active === true && entitlement.rank >= PLAN_RANK.premium;
   return {
     user_id: user.user_id,
     id: user.user_id,
@@ -237,9 +393,14 @@ function safeUser(user) {
     is_verified: user.is_verified || false,
     isVerified: user.is_verified || false,
     premium: user.premium || false,
-    is_premium: user.premium || false,
-    isPremium: user.premium || false,
+    is_premium: premiumAccess,
+    isPremium: premiumAccess,
+    membership_plan: entitlement.plan === 'trial' ? 'premium' : entitlement.plan,
+    membership_status: entitlement.status,
+    trial_active: entitlement.trialActive === true,
     premium_until: user.premium_until || null,
+    trial_ends_at: user.trial_ends_at || null,
+    trial_used: user.trial_used || false,
     current_yct: user.current_yct || 1,
     current_hsk: user.current_hsk || 0,
     chinese_level: user.chinese_level || "YCT 1",
@@ -256,7 +417,8 @@ function generateToken(payload = {}, expiresIn = '8h') {
     throw new Error('JWT_SECRET is not configured.');
   }
   
-  return jwt.sign(payload, secret, { expiresIn });
+  const tokenVersion = Number.isInteger(Number(payload.tv)) && Number(payload.tv) >= 0 ? Number(payload.tv) : 0;
+  return jwt.sign({ ...payload, tv: tokenVersion }, secret, { expiresIn });
 }
 
 function generateSecureToken(length = 32) {
@@ -278,7 +440,7 @@ function verifyJWTToken(token) {
 function getFrontendBaseUrl() {
   if (process.env.PUBLIC_SITE_URL) return process.env.PUBLIC_SITE_URL.replace(/\/$/, '');
   if (process.env.URL) return process.env.URL.replace(/\/$/, '');
-  return 'https://hanverse.netlify.app';
+  return 'https://learn-hanverse.netlify.app';
 }
 
 /* ==========================================
@@ -1118,6 +1280,9 @@ function adminPermissionForRequest(req) {
   if (path === '/admin/session') return 'session.read';
   if (path === '/admin/reauth') return 'session.reauth';
   if (path === '/admin/logout') return 'session.logout';
+  if (path === '/admin/mfa/status') return 'session.read';
+  if (path === '/admin/mfa/enroll' || path === '/admin/mfa/confirm') return 'session.reauth';
+  if (path === '/admin/compliance' || path.startsWith('/admin/compliance/')) return method === 'GET' ? 'audit.read' : 'audit.manage';
   if (path === '/admin/overview') return 'users.read';
   if (path === '/admin/analytics') return 'analytics.read';
   if (path === '/admin/revenue') return 'finance.read';
@@ -1145,17 +1310,14 @@ function adminPermissionForRequest(req) {
     if (method === 'GET') return 'content.read';
     if (/^\/admin\/dictionary\/[^/]+\/review$/.test(path)) return 'content.publish';
     return 'content.edit';
-  }  if (path.startsWith('/admin/compliance/deletion-requests')) return method === 'GET' ? 'users.read' : 'users.delete';
-  if (path === '/admin/compliance/retention') return method === 'GET' ? 'system.read' : 'system.manage';
-  if (path === '/admin/compliance/retention/purge') return 'system.manage';
-  if (path === '/admin/compliance/summary') return 'audit.read';
-  if (path === '/admin/mfa/status') return 'system.read';
-  if (path === '/admin/mfa/enroll' || path === '/admin/mfa/confirm') return 'system.manage';
+  }
   if (path === '/admin/ai/draft') return 'ai.manage';
   if (path.startsWith('/admin/trial-emails')) return 'communications.manage';
   if (path === '/admin/health') return 'system.read';
   if (path === '/admin/security/overview') return 'audit.read';
   if (path === '/admin/audit') return 'audit.read';
+  if (path === '/admin/dictionary' || path.startsWith('/admin/dictionary/')) return method === 'GET' ? 'content.read' : 'content.edit';
+  if (path === '/admin/ai/draft' || path.startsWith('/admin/ai/')) return 'ai.manage';
   if (path === '/admin/panda-chat') return 'ai.manage';
   return null;
 }
@@ -1192,7 +1354,7 @@ async function verifyAdminToken(req, res, next) {
     if (!permission) return res.status(403).json({ success: false, error: 'This administrative action is not enabled.' });
     const session = await pool.query(
       `SELECT s.user_id, s.reauthenticated_at, u.username, u.is_admin, u.is_banned,
-              u.admin_role, r.permissions
+              u.token_version, u.admin_role, r.permissions
        FROM admin_elevated_sessions s JOIN users u ON u.user_id = s.user_id
        LEFT JOIN admin_roles r ON r.role_key = u.admin_role
        WHERE s.jti = $1 AND s.user_id = $2 AND s.revoked_at IS NULL
@@ -1204,6 +1366,14 @@ async function verifyAdminToken(req, res, next) {
       return res.status(401).json({ success: false, error: 'Admin session expired. Please sign in again.' });
     }
     const user = session.rows[0];
+    if (Number(decoded.tv || 0) !== Number(user.token_version || 0)) {
+      await pool.query(
+        'UPDATE admin_elevated_sessions SET revoked_at = NOW() WHERE jti = $1 AND revoked_at IS NULL',
+        [jti]
+      );
+      clearAdminSessionCookie(res);
+      return res.status(401).json({ success: false, error: 'Admin session revoked. Please sign in again.' });
+    }
     const permissions = Array.isArray(user.permissions) ? user.permissions : [];
     if (!['session.read', 'session.reauth', 'session.logout'].includes(permission) && !permissions.includes('*') && !permissions.includes(permission)) {
       return res.status(403).json({ success: false, error: 'You do not have permission to perform this action.' });
@@ -1586,7 +1756,8 @@ router.post('/signup', authLimiter, async (req, res) => {
         user_id: newUser.user_id,
         email: newUser.email,
         role: newUser.role || 'student',
-        is_admin: newUser.is_admin || false
+        is_admin: newUser.is_admin || false,
+        tv: newUser.token_version || 0
       }),
       user: safeUser(newUser),
       isNewUser: true
@@ -1665,7 +1836,8 @@ router.post('/login', authLimiter, async (req, res) => {
       user_id: user.user_id,
       email: user.email,
       role: user.role || 'student',
-      is_admin: user.is_admin || false
+      is_admin: user.is_admin || false,
+      tv: user.token_version || 0
     });
 
     return res.json({
@@ -1771,13 +1943,18 @@ router.post('/auth/refresh', writeLimiter, async (req, res) => {
     const result = await pool.query(
       `SELECT user_id, username, full_name, email, xp, level, streak_days,
               profile_picture, is_admin, is_banned, is_verified,
-              premium, premium_until, role, lessons_completed, achievements_count
+              premium, premium_until, membership_plan, membership_status,
+              is_premium, trial_ends_at, trial_used, token_version,
+              role, lessons_completed, achievements_count
       FROM users WHERE user_id = $1 AND is_banned = false`,
       [userId]
     );
 
     if (!result.rows.length) {
       return res.status(404).json({ success: false, error: 'User not found' });
+    }
+    if (Number(decoded.tv || 0) !== Number(result.rows[0].token_version || 0)) {
+      return res.status(401).json({ success: false, error: 'Session revoked. Please sign in again.' });
     }
 
     await pool.query(
@@ -1790,7 +1967,8 @@ router.post('/auth/refresh', writeLimiter, async (req, res) => {
       user_id: result.rows[0].user_id,
       email: result.rows[0].email,
       role: result.rows[0].role || 'student',
-      is_admin: result.rows[0].is_admin || false
+      is_admin: result.rows[0].is_admin || false,
+      tv: result.rows[0].token_version || 0
     });
 
     return res.json({
@@ -3493,7 +3671,7 @@ router.post('/send-invite', authLimiter, async (req, res) => {
           <p style="font-size:16px;color:#374151;"><strong>${escapeHtml(name)}</strong> thinks you'd love learning Mandarin Chinese with HanPan the panda.</p>
           ${msg}
           <p style="font-size:15px;color:#374151;">HanVerse makes learning Mandarin fun for kids and families with interactive lessons, games, and YCT exam prep.</p>
-          <a href="https://hanverse.netlify.app/signup" style="display:inline-block;margin:20px 0;padding:14px 32px;background:#2563EB;color:#fff;border-radius:12px;text-decoration:none;font-weight:700;font-size:16px;">Join HanVerse Free</a>
+          <a href="https://learn-hanverse.netlify.app/signup" style="display:inline-block;margin:20px 0;padding:14px 32px;background:#2563EB;color:#fff;border-radius:12px;text-decoration:none;font-weight:700;font-size:16px;">Join HanVerse Free</a>
           <p style="font-size:13px;color:#9CA3AF;margin-top:24px;">If you didn't expect this email, just ignore it.</p>
         </div>`
       });
@@ -3584,33 +3762,16 @@ router.post('/panda-chat', authLimiter, async (req, res) => {
 
     }
 
-    if (!underLimit(userId, 'pandaChat')) {
-
+    if (!await consumeAIUsage(pool, userId, 'pandaChat')) {
       return res.status(429).json({
         success: false,
         error: "You've reached today's Panda chat limit. Come back tomorrow."
       });
-
     }
 
 
-    /* ----------------------------------------
-       OPENAI CHECK
-    ---------------------------------------- */
-
-    if (!process.env.OPENAI_API_KEY) {
-
-      console.error(
-        '❌ PANDA: OPENAI_API_KEY missing'
-      );
-
-      return res.status(500).json({
-        success: false,
-        error: 'Panda is currently unavailable.'
-      });
-
-    }
-
+    /* AI provider availability is resolved by the shared gateway.
+       OpenAI is preferred; Gemini is used automatically when configured. */
 
     /* ----------------------------------------
        LEARNER LEVEL
@@ -3705,30 +3866,24 @@ topic and does not need to stay on a lesson.
        ASK OPENAI
     ---------------------------------------- */
 
-    markUsage(userId, 'pandaChat');
 
-    const completion =
-      await openai.chat.completions.create({
+    const completion = await aiChat({
+      tier: 'fast',
+      messages,
+      temperature: 0.8,
+      maxTokens: 300
+    });
 
-        model:
-          process.env.PANDA_CHAT_MODEL ||
-          'gpt-4o-mini',
-
-        messages,
-
-        temperature: 0.8,
-
-        max_tokens: 300
-
+    if (!completion.ok) {
+      return res.status(503).json({
+        success: false,
+        error: completion.reason === 'NO_PROVIDER'
+          ? 'Panda is not configured on this server yet.'
+          : 'Panda is temporarily unavailable.'
       });
+    }
 
-
-    const reply =
-      completion
-        ?.choices?.[0]
-        ?.message
-        ?.content
-        ?.trim();
+    const reply = completion.text;
 
 
     /* ----------------------------------------
@@ -7080,7 +7235,8 @@ router.post('/admin/verify-password', authLimiter, async (req, res) => {
     const blocked = await recordAdminPasswordAttempt(auth.user_id, req);
     if (blocked) return res.status(429).json({ success: false, error: 'Too many verification attempts. Please try again later.' });
     const result = await pool.query(
-      `SELECT user_id, username, full_name, email, password_hash, is_admin, is_banned
+      `SELECT user_id, username, full_name, email, password_hash, is_admin, is_banned,
+              COALESCE(token_version, 0) AS token_version
        FROM users WHERE user_id = $1`,
       [auth.user_id]
     );
@@ -7091,10 +7247,37 @@ router.post('/admin/verify-password', authLimiter, async (req, res) => {
       console.warn(`[admin-auth] elevation rejected ip=${req.headers['x-nf-client-connection-ip'] || req.ip || 'unknown'}`);
       return res.status(401).json({ success: false, error: 'Administrator verification failed.' });
     }
+
+    // If this administrator has enrolled TOTP, require the second factor
+    // before issuing any privileged session cookie.
+    await ensureComplianceSchema(pool);
+    const mfaResult = await pool.query(
+      'SELECT secret, enabled FROM admin_mfa WHERE user_id = $1',
+      [user.user_id]
+    );
+    if (mfaResult.rows[0]?.enabled) {
+      const mfaCode = String(req.body?.mfaCode || '').replace(/\s/g, '');
+      if (!mfaCode) {
+        return res.status(428).json({
+          success: false,
+          code: 'ADMIN_MFA_REQUIRED',
+          error: 'Enter the six-digit code from your authenticator app.'
+        });
+      }
+      if (!verifyTotp(decryptTotpSecret(mfaResult.rows[0].secret), mfaCode)) {
+        await recordAdminPasswordAttempt(auth.user_id, req);
+        return res.status(401).json({
+          success: false,
+          code: 'ADMIN_MFA_INVALID',
+          error: 'The authenticator code is incorrect. Please try again.'
+        });
+      }
+    }
+
     await clearAdminPasswordAttempts(user.user_id, req);
     const jti = crypto.randomUUID();
     const token = jwt.sign(
-      { purpose: 'admin_elevation', user_id: user.user_id, jti },
+      { purpose: 'admin_elevation', user_id: user.user_id, jti, tv: Number(user.token_version || 0) },
       process.env.JWT_SECRET,
       { expiresIn: ADMIN_SESSION_TTL_SECONDS, issuer: 'hanverse', audience: 'hanverse-admin' }
     );
@@ -10083,11 +10266,11 @@ router.post('/admin/panda-chat', verifyAdminToken, adminWriteLimiter, async (req
     if (message.length > 2000) {
       return res.status(400).json({ success: false, error: 'Message is too long.' });
     }
-
-    if (!process.env.OPENAI_API_KEY) {
-      return res.status(503).json({ success: false, error: 'AI is not configured on this server.' });
+    if (!await consumeAIUsage(pool, req.adminUserId, 'adminChat')) {
+      return res.status(429).json({ success: false, error: 'The daily administrator Panda limit has been reached.' });
     }
 
+    // Shared gateway supports OpenAI with Gemini fallback.
     let stats = { users: '?', children: '?', pending_parents: '?', lessons: '?' };
     try {
       const [u, c, pp, l] = await Promise.all([
@@ -10106,8 +10289,8 @@ router.post('/admin/panda-chat', verifyAdminToken, adminWriteLimiter, async (req
       console.error('Admin Panda stats error:', e.message);
     }
 
-    const completion = await openai.chat.completions.create({
-      model: process.env.PANDA_CHAT_MODEL || 'gpt-4o-mini',
+    const completion = await aiChat({
+      tier: 'admin',
       messages: [
         {
           role: 'system',
@@ -10124,10 +10307,13 @@ Answer admin questions using these stats where relevant and identify PostgreSQL 
         { role: 'user', content: message }
       ],
       temperature: 0.4,
-      max_tokens: 250
+      maxTokens: 250
     });
 
-    const reply = completion?.choices?.[0]?.message?.content?.trim();
+    if (!completion.ok) {
+      return res.status(503).json({ success: false, error: 'Panda is temporarily unavailable.' });
+    }
+    const reply = completion.text;
     if (!reply) {
       return res.status(502).json({ success: false, error: 'Panda could not respond.' });
     }
@@ -10165,19 +10351,41 @@ console.log('✅ Admin routes registered successfully!');
   registerWorldRoutes(router, pool, { requireUser });
   registerDictionaryRoutes(router, pool, { requireUser, verifyAdminToken });
   registerComplianceRoutes(router, pool, { requireUser, verifyAdminToken });
-ensureFeatureSchema(pool)
+featureSchemaReady = coreSchemaReady
   .then(() => {
-    console.log('✅ Feature pack routes registered (quests, streak, review, games, leaderboard, referrals, trial, classroom, digest)');
+    if (coreSchemaError) throw coreSchemaError;
+    return ensureFeatureSchema(pool);
+  })
+  .then(() => {
+    console.log('✅ Feature pack schema ready (quests, streak, review, games, leaderboard, referrals, trial, classroom, digest)');
   })
   .catch((e) => {
-    console.warn('⚠️ Feature pack setup failed (non-fatal):', e.message);
+    featureSchemaError = e;
+    console.warn('⚠️ Feature pack setup failed; affected routes will return 503:', e.message);
   });
-ensureDictionarySchema(pool)
+dictionarySchemaReady = coreSchemaReady
   .then(() => {
-    console.log('✅ Dictionary routes registered (search, saves, admin review)');
+    if (coreSchemaError) throw coreSchemaError;
+    return ensureDictionarySchema(pool);
+  })
+  .then(() => {
+    console.log('✅ Dictionary schema ready (search, saves, admin review)');
   })
   .catch((e) => {
-    console.warn('⚠️ Dictionary setup failed (non-fatal):', e.message);
+    dictionarySchemaError = e;
+    console.warn('⚠️ Dictionary setup failed; dictionary routes will return 503:', e.message);
+  });
+paymentSchemaReady = coreSchemaReady
+  .then(() => {
+    if (coreSchemaError) throw coreSchemaError;
+    return ensurePaymentSchema(pool);
+  })
+  .then(() => {
+    console.log('✅ Payment schema ready');
+  })
+  .catch((e) => {
+    paymentSchemaError = e;
+    console.warn('⚠️ Payment schema setup failed; billing routes will report unavailable:', e.message);
   });
 
 app.use('/api', router);

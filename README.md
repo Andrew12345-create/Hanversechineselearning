@@ -26,13 +26,33 @@ The logged-in HanVerse learning app, split out of the main marketing repo.
 
 ## Local dev
 
+Run commands from this repository root (the folder containing this README,
+`package.json`, and `netlify.toml`). Running `netlify dev` from the parent
+`hanverse-learn` folder starts a static server there and cannot resolve this
+repository's serverless-function dependencies.
+
+**Windows PowerShell:** if your terminal is currently in the parent
+`hanverse-learn` folder, launch the checked-in helper:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\\Hanversechineselearning\\start-hanverse.ps1
+```
+
+The helper switches to this repository root, checks the Node/npm setup,
+installs the exact locked dependencies with `npm ci` only when needed, and
+then starts Netlify Dev.
+
+**Manual start from this repository root:**
+
 ```bash
-npm install
-npm run dev:local   # static + API via local-server.js
+npm ci
+npm start           # Netlify Dev
 # or
-npm start           # netlify dev
+npm run dev:local   # static + API via local-server.js
 ```
 
 ## Environment variables
 
 See `.env.example` (annotated) — the deploy checklist is in there.
+
+**Administrator MFA encryption:** set a stable `ADMIN_MFA_ENCRYPTION_KEY` in Netlify/Vercel and local environments before enrolling administrators. TOTP seeds are encrypted with AES-256-GCM. If this variable is absent, HanVerse derives the encryption key from `JWT_SECRET` for backwards compatibility; keep that secret stable or existing MFA enrollments will need to be reset. Existing plaintext MFA seeds are encrypted automatically during compliance schema convergence.
