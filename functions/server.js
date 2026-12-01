@@ -80,6 +80,17 @@ router.use((req, res, next) => {
   }).catch(() => res.status(503).json({ success: false, error: 'HanVerse database is temporarily unavailable.' }));
 });
 
+// The marketing deployment redirects all Admin UI traffic to the learning
+// deployment. Keep its legacy Admin API surface closed as well: the learning
+// branch is the sole supported Admin control plane. Gated on SITE_TARGET so the
+// learning build keeps serving /admin.
+if (process.env.SITE_TARGET === 'marketing') {
+  router.use('/admin', (req, res) => res.status(404).json({
+    success: false,
+    error: 'The Admin API is served by the HanVerse learning deployment.'
+  }));
+}
+
 // Security middleware
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
