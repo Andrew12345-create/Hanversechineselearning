@@ -8,7 +8,7 @@
 // ============================================================
 'use strict';
 
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'hanverse-' + VERSION;
 
 const PRECACHE_URLS = [
