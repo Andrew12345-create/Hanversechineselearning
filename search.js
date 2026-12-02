@@ -203,7 +203,11 @@
     var narrow = window.matchMedia('(max-width: 1024px)').matches;
     var nav = document.getElementById('navbar');
 
-    if (nav && !narrow) {
+    /* .nav-auth is exempt from the hide rule, so it stays visible on phones
+       and is still the right home for the button. */
+    var navStaysVisible = nav && (nav.classList.contains('nav-auth') || !narrow);
+
+    if (navStaysVisible) {
       var links = nav.querySelector('.nav-links');
       (links || nav).appendChild(btn);
       return;
