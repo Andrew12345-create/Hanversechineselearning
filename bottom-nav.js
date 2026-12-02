@@ -17,7 +17,17 @@
    nav-user.js reads it.
 */
 (function () {
-  if (document.body && document.body.dataset.tabbar === 'off') return;
+  /* Loaded from <head> on some pages, where <body> does not exist yet and
+     appendChild would throw. Wait for the body instead of failing silently. */
+  if (!document.body) {
+    document.addEventListener('DOMContentLoaded', function () {
+      var s = document.createElement('script');
+      s.src = document.currentScript ? document.currentScript.src : 'bottom-nav.js';
+      document.body.appendChild(s);
+    }, { once: true });
+    return;
+  }
+  if (document.body.dataset.tabbar === 'off') return;
   if (document.getElementById('tabbar')) return;
 
   var here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
