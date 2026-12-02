@@ -10,6 +10,13 @@
     <meta name="description" content="That page wandered off. Head back to your Mandarin adventure.">
     <link rel="stylesheet" href="hanverse.css?v=2">
 <script src="icons.js?v=2" defer></script>
+<script src="search.js?v=2" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.getElementById('searchBtn');
+    if (b) b.addEventListener('click', function () { if (window.hvSearch) window.hvSearch.open(); });
+  });
+</script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -52,7 +59,7 @@
         .zh { font-size: 1.1rem; opacity: .9; margin-top: 18px; font-weight: 700; }
     </style>
 </head>
-<body>
+<body data-search-mount="off">
 
 <a class="skip-link" href="#main">Skip to content</a>
     <main id="main" class="card">
@@ -62,6 +69,7 @@
         <p>HanPan looked everywhere, but there's nothing here. Let's get you back to learning!</p>
         <div class="actions">
             <a class="btn btn-primary" href="learn.html">Go to my lessons</a>
+            <button class="btn btn-ghost" type="button" id="searchBtn">Search HanVerse</button>
             <a class="btn btn-ghost" href="index.html">Home</a>
         </div>
         <div class="zh">没关系！我们回去学习吧 📚</div>

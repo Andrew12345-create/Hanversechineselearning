@@ -196,6 +196,16 @@
     if (document.querySelector('.hv-search-btn')) return;
     var btn = makeButton();
 
+    /* A page can nominate its own mount point, e.g. the 404 page's action row,
+       which has no nav, HUD or header to fall back to. data-search-mount="off"
+       means the page wires its own trigger and nothing should be injected. */
+    var slot = document.querySelector('[data-search-mount]');
+    if (slot) {
+      if (slot.getAttribute('data-search-mount') === 'off') return;
+      slot.appendChild(btn);
+      return;
+    }
+
     /* hanverse.css hides the top nav at <=1024px in favour of the HUD strip
        and tab bar. Decide from the media query rather than computed style:
        at script time the stylesheet may not have applied yet, which made the
