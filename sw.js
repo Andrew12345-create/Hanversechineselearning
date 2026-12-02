@@ -36,6 +36,7 @@ const WARM_URLS = [
   '/refund-policy.html', '/cookie-policy.html', '/compliance.html',
   '/legal.css?v=1', '/features-client.js?v=1',
   '/notifications-client.js?v=1', '/notifications.js?v=1',
+  '/search.js?v=1',
   '/js/auth-fetch.js?v=1'
 ];
 
