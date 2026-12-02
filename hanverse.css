@@ -54,6 +54,15 @@
   --r-xl:  36px;
   --pill:  999px;
 
+  /* Button scale — one source of truth for padding and height so buttons
+     read the same on every page. */
+  --btn-h-sm:   38px;
+  --btn-h-md:   48px;
+  --btn-h-lg:   52px;
+  --btn-pad-sm: 0 14px;
+  --btn-pad-md: 0 22px;
+  --btn-pad-lg: 0 28px;
+
   /* Fonts */
   --font-head: 'Nunito', sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
@@ -239,7 +248,7 @@ img { display: block; }
   transition: transform .22s var(--ease-out), box-shadow .22s, background .2s, border-color .2s;
 }
 .btn-primary, .btn-coral {
-  min-height: 50px; padding: 0 24px; border: 0; color: #fff; font-size: 14px;
+  min-height: var(--btn-h-lg); padding: var(--btn-pad-lg); border: 0; color: #fff; font-size: 14px;
 }
 .btn-primary {
   background: linear-gradient(135deg, var(--blue), var(--blue-dark));
@@ -258,7 +267,7 @@ img { display: block; }
 }
 .btn-primary:hover::after, .btn-coral:hover::after, .nav-cta:hover::after { animation: shimmer .55s ease forwards; }
 .btn-ghost {
-  min-height: 50px; padding: 0 22px;
+  min-height: var(--btn-h-lg); padding: var(--btn-pad-md);
   border: 1.5px solid var(--line); background: var(--white);
   color: var(--navy); font-size: 14px;
 }
@@ -754,15 +763,15 @@ body[data-hud="off"] .header .header-inner { padding-right: 62px; }
    component and never override a page that did. */
 :where(.btn) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 46px; padding: 0 20px;
+  min-height: var(--btn-h-md); padding: var(--btn-pad-md);
   border: 1.5px solid transparent; border-radius: var(--r-md);
   font-family: var(--font-head); font-size: 14px; font-weight: 800;
   line-height: 1; text-decoration: none; cursor: pointer;
   transition: transform .2s var(--ease-out), box-shadow .2s, background .2s, border-color .2s, color .2s;
 }
 :where(.btn:disabled, .btn[aria-disabled="true"]) { opacity: .55; cursor: not-allowed; transform: none; }
-:where(.btn-sm) { min-height: 38px; padding: 0 14px; font-size: 12.5px; border-radius: var(--r-sm); }
-:where(.btn-lg) { min-height: 54px; padding: 0 28px; font-size: 15px; }
+:where(.btn-sm) { min-height: var(--btn-h-sm); padding: var(--btn-pad-sm); font-size: 12.5px; border-radius: var(--r-sm); }
+:where(.btn-lg) { min-height: var(--btn-h-lg); padding: var(--btn-pad-lg); font-size: 15px; }
 
 /* Font family needs real specificity: several pages set `* { font-family }`,
    which ties with :where() at 0,0,0 and wins on source order. These selectors
