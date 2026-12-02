@@ -1099,6 +1099,11 @@ html[data-theme="dark"] {
   --shadow-sm: 0 6px 20px rgba(0, 0, 0, .40);
   --shadow: 0 16px 48px rgba(0, 0, 0, .45);
   --shadow-lg: 0 28px 72px rgba(0, 0, 0, .55);
+  /* Page-local aliases: several pages define their own --surface/--border and
+     paint cards with them, so theming the alias fixes every user at once. */
+  --surface: #10233D;
+  --surface-2: #0E2138;
+  --border: #1E3A5F;
 }
 html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
 html[data-theme="dark"] :where(.card, .panel, .sheet, .hw-card, .tg-card, .rv-card) {
@@ -1160,3 +1165,103 @@ html[data-theme="dark"] .theme-toggle { background: #14304F; color: var(--ink); 
 .theme-toggle:hover { color: var(--blue); border-color: var(--blue-mid); background: var(--blue-50); }
 .theme-toggle .icon { width: 18px; height: 18px; }
 @media (max-width: 1024px) { .theme-toggle { width: 40px; height: 40px; } }
+/* Pages with no header (404, banned, offline, worksheets) get a floating one. */
+.theme-toggle.is-floating {
+  position: fixed; top: 12px; right: 12px; z-index: 1200;
+  margin: 0; box-shadow: var(--shadow-sm);
+}
+@media print { .theme-toggle { display: none !important; } }
+
+/* Pages paint their own surfaces with a literal white background in their
+   <style> block, which loads after this file. These rules carry one extra
+   attribute selector, so they win without touching 30 page stylesheets.
+   .btn is deliberately absent: .btn-primary is blue and must stay blue. */
+html[data-theme="dark"] :where(
+  .card, .panel, .sheet, .modal, .dialog, .drawer, .toast,
+  .header, .topbar, .app-header, .mobile-menu, .signup-mobile-menu, .bottom-nav,
+  .world-card, .play-card, .rail-card, .course, .step, .warmup-card, .warmup-opt,
+  .lesson-card, .pathbox, .mile, .plan, .word-card, .vocab-stat, .vocab-search,
+  .info-card, .chat-shell, .suggestion, .icon-btn, .controls, .option, .quiz-option,
+  .mode-card, .worksheet-card, .overlay-box, .game-message, .target-panel,
+  .game-stats, .best-score, .move-button, .falling-character, .ring-card,
+  .fam-card, .wotd-card, .asg-card, .stat-chip, .world-tab, .choice, .select-slot,
+  .demo-card, .demo-xp, .demo-opt, .card-type, .lock-bubble, .viewer-panel,
+  .viewer-top, .rs-item, .p-tab, .status-card, .hub-step, .sib-chip, .detail-card,
+  .payment-card, .success-card, .trust-item, .right, .login-shell, .signup-shell,
+  .role-option, .benefit-icon, .message, .panda-fab, .panda-chat, .panda-message,
+  .panda-input, .panda-avatar, .community-tab, .community-drawer,
+  .community-feed-item, .games-drawer, .vocab-card, .vocab-item,
+  .sentence-answer, .dialogue-card, .reward, .complete-modal-card, .modal-close,
+  .perfect-close, .progress-shell, .journey, .errorbox, .speech, .chip,
+  .banned-card, .keys-card, .cmdk, .preview-modal, .dialog-header,
+  .dialog-footer, .sidebar, .auth-card, .metric, .analytics-card,
+  .communication-icon, .communication-stat, .campaign, .email-preview, .prompt,
+  .pf-card, .back, .btn-ghost, .btn-secondary, .demo-btn.ghost, .btn-google,
+  .btn-trial, .hero-panda
+) {
+  background: var(--white);
+  border-color: var(--line);
+  color: var(--ink);
+}
+html[data-theme="dark"] :where(
+  .field input, .field select, .input-wrapper input, .form-state input,
+  .invite-form-group input, .invite-referral-link input
+) {
+  background: #0E2138;
+  color: var(--ink);
+  border-color: var(--line);
+}
+html[data-theme="dark"] :where(.invite-divider span) { background: var(--white); color: var(--muted); }
+html[data-theme="dark"] .wotd-btn.share { background: var(--white); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] :where(.close-banner) { background: rgba(255, 255, 255, .12); }
+html[data-theme="dark"] :where(.toggle:after) { background: #E8F1FA; }
+/* --navy becomes near-white in dark mode, so the skip link's white text landed
+   on a near-white pill. Give it an explicit dark-on-light pair. */
+html[data-theme="dark"] .skip-link { background: var(--blue); color: #FFFFFF; }
+/* These carry a two-class page selector, which outranks the :where() block. */
+html[data-theme="dark"] .contact .card { background: var(--white); border-color: var(--line); }
+html[data-theme="dark"] .contact .card p { color: var(--muted); }
+html[data-theme="dark"] .invite-page { background: var(--bg); }
+html[data-theme="dark"] .trail-step,
+html[data-theme="dark"] .empty-state { background: var(--white); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] .role-option,
+html[data-theme="dark"] .benefit { background: var(--white); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] .role-option.selected { background: var(--blue-50); border-color: var(--blue); }
+html[data-theme="dark"] .payment-container { background: var(--bg); }
+html[data-theme="dark"] .notification-card.unread { background: #332705; border-color: #5A4708; }
+/* A page-local .btn with background:#fff and color:var(--navy) turns white-on-
+   white in dark mode, because --navy becomes near-white. Theme every button
+   that is not one of the filled variants. */
+html[data-theme="dark"] .btn:not(.btn-primary):not(.primary):not(.btn-coral):not(.btn-danger):not(.btn-soft) {
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--line);
+}
+/* Footer, auth containers and the remaining standalone cards. */
+html[data-theme="dark"] footer { background: var(--white); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] footer :where(a, p, span, small, li) { color: var(--muted); }
+html[data-theme="dark"] footer :where(a:hover) { color: var(--blue); }
+html[data-theme="dark"] .container { background: var(--white); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] .card { background: var(--white); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] .banned-card { background: var(--white); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] .status-box { background: var(--white); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] .status-box.error { background: #331414; border-color: #7F1D1D; color: #FCA5A5; }
+html[data-theme="dark"] .btn-secondary { background: var(--white); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .btn-ghost { background: var(--white); color: var(--ink); border-color: var(--line); }
+/* Brand mark: index renders a 38px logo at 20px/900. The app-shell headers had
+   drifted to 34-40px and 15px/800, so normalise them here. The html prefix
+   outranks the page-local rules that load after this file. */
+html .brand-panda { width: 38px; height: 38px; border-radius: 11px; }
+html .brand-name { font-size: 20px; font-weight: 900; font-family: var(--font-head); }
+html .app-brand { font-size: 20px; font-weight: 900; font-family: var(--font-head); }
+html .app-brand img { width: 38px; height: 38px; border-radius: 11px; }
+html .app-brand span { display: inline; }
+html .brand img,
+html .app-brand img { transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+html .brand:hover img,
+html .app-brand:hover img { transform: rotate(-8deg) scale(1.15); }
+/* Match the shared nav's deliberate shrink below 480px (hanverse.css:480). */
+@media (max-width: 480px) {
+  html .brand-panda { width: 34px; height: 34px; }
+  html .app-brand img { width: 34px; height: 34px; }
+}

@@ -50,8 +50,16 @@
 
   function mount() {
     if (document.querySelector('.theme-toggle')) return;
-    var nav = document.getElementById('navbar');
-    if (!nav) return;
+    /* admin.html ships its own #themeToggle; a second one would be a duplicate. */
+    if (document.getElementById('themeToggle')) return;
+    /* Shared-nav pages expose #navbar. App-shell pages (class, settings,
+       notifications, worksheets) and the admin console have their own header,
+       so fall back to those before giving up. */
+    var host = document.getElementById('navbar') ||
+               document.querySelector('.header-inner') ||
+               document.querySelector('.app-header') ||
+               document.querySelector('.top-actions') ||
+               document.querySelector('.topbar');
     var btn = makeToggle();
     sync(btn);
     btn.addEventListener('click', function () {
@@ -60,10 +68,16 @@
       try { localStorage.setItem(KEY, next); } catch (e) { /* private mode */ }
       sync(btn);
     });
-    var links = nav.querySelector('.nav-links');
-    /* Append to the nav itself, not .nav-links: that row scrolls horizontally,
-       which pushed the toggle off-screen at phone widths. */
-    nav.appendChild(btn);
+    if (!host) {
+      /* 404, banned, offline and worksheets have no header at all. Float the
+         toggle so the theme is still reachable on every page. */
+      btn.classList.add('is-floating');
+      document.body.appendChild(btn);
+      return;
+    }
+    /* Append to the header itself, not .nav-links: that row scrolls
+       horizontally, which pushed the toggle off-screen at phone widths. */
+    host.appendChild(btn);
   }
 
   if (document.readyState === 'loading') {

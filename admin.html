@@ -6676,11 +6676,20 @@ ${body}
   function applyAdminTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     $("themeToggle").textContent = theme === "dark" ? "☀️" : "🌙";
-    try { localStorage.setItem("hanverse_admin_theme", theme); } catch (e) {}
+    try {
+      localStorage.setItem("hanverse_admin_theme", theme);
+      /* Keep the site-wide preference in step so the console does not snap back
+         to light when the visitor moves between admin and the rest of the site. */
+      localStorage.setItem("hanverse_theme", theme);
+    } catch (e) {}
   }
 
   applyAdminTheme((function () {
-    try { return localStorage.getItem("hanverse_admin_theme") || "light"; } catch (e) { return "light"; }
+    try {
+      return localStorage.getItem("hanverse_admin_theme") ||
+             localStorage.getItem("hanverse_theme") ||
+             "light";
+    } catch (e) { return "light"; }
   })());
 
   $("themeToggle").addEventListener("click", () => {
