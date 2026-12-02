@@ -12,7 +12,7 @@
   if (window.__hvSearchLoaded) return;
   window.__hvSearchLoaded = true;
 
-  var APP = 'https://learn-hanverse.netlify.app';
+  var APP = '';
 
   /* Static page index. Keywords are what a learner would actually type. */
   var PAGES = [

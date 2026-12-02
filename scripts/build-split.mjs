@@ -95,20 +95,23 @@ for (const page of pages) {
 }
 
 // ---------------------------------------------------------------- redirects
-// Cross-host 301s first so they win over the clean-URL rewrites below.
-const otherPages = target === 'marketing'
+// Cross-host 301s first so they win over the clean-URL rewrites below. When
+// both targets publish to the same host there is no other host to redirect to,
+// so the block is skipped entirely rather than emitting self-redirects.
+const SPLIT = APP_HOST !== MARKETING_HOST;
+const otherPages = !SPLIT ? [] : target === 'marketing'
   ? pagesFor('app').filter(p => !pages.includes(p))
   : target === 'app'
     ? pagesFor('marketing').filter(p => !pages.includes(p))
     : [];
 
 const rules = [];
-if (target === 'marketing') {
+if (SPLIT && target === 'marketing') {
   for (const page of otherPages) {
     rules.push(`/${page}  ${APP_HOST}/${page}  301!`);
     rules.push(`/${page.replace(/\.html$/, '')}  ${APP_HOST}/${page}  301!`);
   }
-} else if (target === 'app') {
+} else if (SPLIT && target === 'app') {
   // The app host has no home page; send it to the marketing site. This is the
   // redirect that used to loop, because it also applied to the marketing host.
   rules.push(`/  ${MARKETING_HOST}/  301!`);

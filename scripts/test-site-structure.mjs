@@ -21,6 +21,10 @@ import {
 const root = resolve(import.meta.dirname, '..');
 const read = file => readFileSync(join(root, file), 'utf8');
 
+/* Both targets publish to one host now that the app host is retired, so the
+   cross-host 301 checks only apply while the split is still in place. */
+const SPLIT = APP_HOST !== MARKETING_HOST;
+
 let failed = 0;
 const check = (name, ok, detail) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${ok || !detail ? '' : ` — ${detail}`}`);
@@ -122,7 +126,7 @@ check('netlify build maps SITE_NAME to a target', () => {
 
 const marketingRedirects = readFileSync(join(dist, '_redirects'), 'utf8');
 check('marketing host 301s app pages to the app host',
-  APP_PAGES.every(page => marketingRedirects.includes(`${APP_HOST}/${page}  301!`)),
+  !SPLIT || APP_PAGES.every(page => marketingRedirects.includes(`${APP_HOST}/${page}  301!`)),
   'missing app 301s');
 check('marketing host does not redirect its own root',
   !/^\/\s+\S+\s+301!/m.test(marketingRedirects), 'root redirect present');
@@ -137,11 +141,11 @@ check('app build ships every app page',
 
 const appRedirects = readFileSync(join(dist, '_redirects'), 'utf8');
 check('app host 301s marketing pages to the marketing host',
-  MARKETING_PAGES.filter(page => page !== 'index.html')
+  !SPLIT || MARKETING_PAGES.filter(page => page !== 'index.html')
     .every(page => appRedirects.includes(`${MARKETING_HOST}/${page}  301!`)),
   'missing marketing 301s');
 check('app host root goes to the marketing host',
-  /^\/\s+https:\/\/hanverse\.netlify\.app\/\s+301!/m.test(appRedirects), 'no root 301');
+  !SPLIT || /^\/\s+https:\/\/hanverse\.netlify\.app\/\s+301!/m.test(appRedirects), 'no root 301');
 check('app host root does not point at itself',
   !/^\/\s+https:\/\/learn-hanverse\.netlify\.app\/?\s+301!/m.test(appRedirects), 'self redirect');
 
@@ -167,7 +171,7 @@ check('marketing robots points at the marketing sitemap',
 // Navigation must not use relative links to the other host.
 const nav = read('shared-nav.js');
 check('shared nav links to the app host absolutely',
-  /var APP = 'https:\/\/learn-hanverse\.netlify\.app'/.test(nav) &&
+  !SPLIT || /var APP = 'https:\/\/hanverse\.netlify\.app'/.test(nav) &&
   !/href="learn\.html"/.test(nav), 'relative app link in shared-nav.js');
 
 rmSync(dist, { recursive: true, force: true });

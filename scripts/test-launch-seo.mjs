@@ -2,9 +2,10 @@
 'use strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { MARKETING_HOST } from './site-map.mjs';
 
 const root = process.cwd();
-const site = 'https://learn-hanverse.netlify.app';
+const site = MARKETING_HOST;
 const indexable = ['explore.html'];
 const noindex = ['learn.html', 'roadmap.html', 'practice.html', 'placement.html', 'lesson.html', 'talk.html'];
 let failed = 0;

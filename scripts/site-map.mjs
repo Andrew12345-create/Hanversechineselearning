@@ -10,7 +10,11 @@
 // removes the duplicate-content problem without needing an Edge Function.
 
 export const MARKETING_HOST = 'https://hanverse.netlify.app';
-export const APP_HOST = 'https://learn-hanverse.netlify.app';
+// The app host (learn-hanverse.netlify.app) is retired and returns 404, so both
+// targets now publish to the one live host. build-split.mjs skips the cross-host
+// 301s when the two are equal, which keeps the single site from redirecting to
+// itself.
+export const APP_HOST = MARKETING_HOST;
 
 // Public marketing and legal pages. These are the only pages that should ever
 // be indexed on the marketing host.

@@ -33,7 +33,7 @@
   /* The marketing site and the learning app are separate hosts, so every
      cross-host link has to be absolute. A relative "learn.html" on the
      marketing host would 404 once the split is live. */
-  var APP = 'https://learn-hanverse.netlify.app';
+  var APP = '';
   var MARKETING = 'https://hanverse.netlify.app';
   var appLink = function (page) { return APP + '/' + page; };
   var siteLink = function (page) { return MARKETING + '/' + page; };
