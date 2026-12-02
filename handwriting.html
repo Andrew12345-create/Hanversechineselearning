@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Handwriting Practice | HanVerse</title>
+<link rel="canonical" href="https://learn-hanverse.netlify.app/handwriting.html">
+<meta name="description" content="Trace Mandarin characters on screen and get a stroke-by-stroke score. HanVerse checks each stroke against the real stroke order." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="HanVerse" />
+<meta property="og:title" content="Handwriting Practice | HanVerse" />
+<meta property="og:description" content="Trace Mandarin characters on screen and get a stroke-by-stroke score." />
+<meta property="og:image" content="https://learn-hanverse.netlify.app/assets/mascot/states/hanpan-happy.png" />
+<meta property="og:url" content="https://learn-hanverse.netlify.app/handwriting.html" />
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/png" href="Hanverse-logo2.png" />
+<link rel="stylesheet" href="hanverse.css?v=2" />
+<script src="icons.js?v=2" defer></script>
+<script src="js/auth-fetch.js?v=1"></script>
+<style>
+  body { font-family: var(--font-body); background: var(--bg); color: var(--navy); margin: 0; }
+  .hw-page { max-width: 720px; margin: 0 auto; padding: 24px 20px 80px; }
+  .hw-head { text-align: center; margin-bottom: 22px; }
+  .hw-head h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .hw-head p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .hw-card {
+    background: var(--white); border: 1.5px solid var(--line);
+    border-radius: var(--r-lg); padding: 22px; box-shadow: var(--shadow-xs);
+  }
+  .hw-char { text-align: center; font-family: var(--font-cn); font-size: 1.1rem; color: var(--muted); margin-bottom: 14px; }
+  .hw-char strong { font-size: 1.6rem; color: var(--navy); }
+  .hw-score {
+    margin-top: 14px; text-align: center; font-weight: 800; font-size: 1.1rem;
+    color: var(--blue-dark); min-height: 1.4em;
+  }
+  .hw-picker { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
+  .hw-pick {
+    border: 1.5px solid var(--line); background: var(--white); color: var(--navy);
+    border-radius: var(--r-sm); min-width: 44px; min-height: 44px; padding: 0 10px;
+    font-family: var(--font-cn); font-size: 1.15rem; cursor: pointer;
+  }
+  .hw-pick[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-50); color: var(--blue-dark); }
+  .hw-pick:hover { border-color: var(--blue-mid); }
+  .hw-note { margin-top: 20px; font-size: .78rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body data-topnav="keep">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-nav"></div>
+
+<main id="main" class="hw-page">
+  <div class="hw-head">
+    <h1>Handwriting Practice</h1>
+    <p>Trace the character. HanVerse scores each stroke against the real stroke order.</p>
+  </div>
+
+  <div class="hw-card">
+    <div class="hw-char" id="hwChar"><strong>好</strong> hǎo · good</div>
+    <div id="hwMount"></div>
+    <div class="hw-score" id="hwScore" role="status" aria-live="polite"></div>
+    <div class="hw-picker" id="hwPicker" role="group" aria-label="Choose a character"></div>
+  </div>
+
+  <p class="hw-note">Stroke data from the HanVerse dictionary. Scores are forgiving — they check the route of each stroke, not pixel accuracy.</p>
+</main>
+
+<div id="app-footer"></div>
+<script src="shared-nav.js?v=1"></script>
+<script src="bottom-nav.js?v=1"></script>
+<script src="search.js?v=2"></script>
+<script src="handwriting.js?v=1"></script>
+<script>
+(function () {
+  var CHARS = [
+    { c: '好', p: 'hǎo', m: 'good' },
+    { c: '学', p: 'xué', m: 'to learn' },
+    { c: '中', p: 'zhōng', m: 'middle' },
+    { c: '文', p: 'wén', m: 'language' },
+    { c: '你', p: 'nǐ', m: 'you' },
+    { c: '我', p: 'wǒ', m: 'I, me' },
+    { c: '大', p: 'dà', m: 'big' },
+    { c: '小', p: 'xiǎo', m: 'small' }
+  ];
+
+  var mountEl = document.getElementById('hwMount');
+  var scoreEl = document.getElementById('hwScore');
+  var charEl = document.getElementById('hwChar');
+  var picker = document.getElementById('hwPicker');
+  var api = null;
+
+  function pick(item) {
+    charEl.innerHTML = '<strong>' + item.c + '</strong> ' + item.p + ' · ' + item.m;
+    scoreEl.textContent = '';
+    if (api) api.destroy();
+    api = window.HanVerseHandwriting.mount(mountEl, {
+      char: item.c,
+      size: Math.min(300, mountEl.clientWidth || 300)
+    });
+    api.onScore = function (r) {
+      scoreEl.textContent = 'Score ' + r.score + '/100 · ' + r.drawn + ' of ' + r.total + ' strokes';
+    };
+    Array.prototype.forEach.call(picker.children, function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.char === item.c));
+    });
+  }
+
+  CHARS.forEach(function (item) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hw-pick';
+    b.dataset.char = item.c;
+    b.textContent = item.c;
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', 'Practise ' + item.c + ' (' + item.p + ')');
+    b.addEventListener('click', function () { pick(item); });
+    picker.appendChild(b);
+  });
+
+  pick(CHARS[0]);
+})();
+</script>
+</body>
+</html>
