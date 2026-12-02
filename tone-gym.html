@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tone Gym | HanVerse</title>
+<link rel="canonical" href="https://learn-hanverse.netlify.app/tone-gym.html">
+<meta name="description" content="A 60-second Mandarin tone drill. Hear a syllable, name the tone, and HanVerse weights the next round toward the tones you miss." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="HanVerse" />
+<meta property="og:title" content="Tone Gym | HanVerse" />
+<meta property="og:description" content="A 60-second Mandarin tone drill that adapts to the tones you miss." />
+<meta property="og:image" content="https://learn-hanverse.netlify.app/assets/mascot/states/hanpan-listening.png" />
+<meta property="og:url" content="https://learn-hanverse.netlify.app/tone-gym.html" />
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/png" href="Hanverse-logo2.png" />
+<link rel="stylesheet" href="hanverse.css?v=2" />
+<script src="icons.js?v=2" defer></script>
+<script src="js/auth-fetch.js?v=1"></script>
+<style>
+  body { font-family: var(--font-body); background: var(--bg); color: var(--navy); margin: 0; }
+  .tg-page { max-width: 620px; margin: 0 auto; padding: 24px 20px 90px; }
+  .tg-head { text-align: center; margin-bottom: 20px; }
+  .tg-head h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .tg-head p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .tg-card { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 22px; box-shadow: var(--shadow-xs); }
+  .tg-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .82rem; color: var(--muted); font-weight: 700; }
+  .tg-time { font-variant-numeric: tabular-nums; color: var(--blue-dark); }
+  .tg-play { display: flex; justify-content: center; margin: 18px 0 8px; }
+  .tg-play button {
+    width: 96px; height: 96px; border-radius: var(--pill); border: 0; cursor: pointer;
+    background: var(--blue); color: var(--white); display: grid; place-items: center;
+    box-shadow: var(--shadow-sm); transition: transform .15s ease;
+  }
+  .tg-play button:hover { transform: scale(1.04); }
+  .tg-play button:disabled { opacity: .5; cursor: default; transform: none; }
+  .tg-play .icon { width: 38px; height: 38px; }
+  .tg-prompt { text-align: center; color: var(--muted); font-size: .82rem; min-height: 1.2em; margin: 0 0 16px; }
+  .tg-tones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .tg-tone {
+    border: 1.5px solid var(--line); background: var(--white); color: var(--navy);
+    border-radius: var(--r-md); padding: 14px 10px; cursor: pointer; text-align: center;
+    min-height: 72px; display: flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center;
+    font-weight: 800; transition: border-color .15s, background .15s;
+  }
+  .tg-tone:hover:not(:disabled) { border-color: var(--blue-mid); background: var(--blue-50); }
+  .tg-tone:disabled { cursor: default; }
+  .tg-tone .mark { font-family: var(--font-cn); font-size: 1.5rem; line-height: 1; }
+  .tg-tone .lbl { font-size: .72rem; color: var(--muted); font-weight: 700; }
+  .tg-tone.is-right { border-color: var(--green); background: var(--green-50); }
+  .tg-tone.is-wrong { border-color: var(--red, #DC2626); background: #FEF2F2; }
+  .tg-feedback { text-align: center; font-weight: 800; min-height: 1.4em; margin-top: 14px; color: var(--blue-dark); }
+  .tg-stats { margin-top: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .tg-stat { text-align: center; border: 1.5px solid var(--line); border-radius: var(--r-sm); padding: 8px 4px; }
+  .tg-stat .n { display: block; font-weight: 800; font-size: 1rem; color: var(--navy); }
+  .tg-stat .k { font-size: .64rem; color: var(--muted); font-weight: 700; }
+  .tg-start { display: flex; justify-content: center; margin-top: 18px; }
+  .tg-note { margin-top: 18px; font-size: .76rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body data-panda="companion" data-topnav="keep">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-nav"></div>
+
+<main id="main" class="tg-page">
+  <div class="tg-head">
+    <h1>Tone Gym</h1>
+    <p>Hear a syllable, name the tone. The drill weights itself toward the tones you miss.</p>
+  </div>
+
+  <div class="tg-card">
+    <div class="tg-bar">
+      <span id="tgScore">0 correct</span>
+      <span class="tg-time" id="tgTime">60s</span>
+    </div>
+
+    <div class="tg-play">
+      <button type="button" id="tgPlay" aria-label="Play the syllable" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>
+      </button>
+    </div>
+    <p class="tg-prompt" id="tgPrompt" role="status" aria-live="polite">Press Start to begin.</p>
+
+    <div class="tg-tones" id="tgTones" role="group" aria-label="Choose the tone">
+      <button class="tg-tone" type="button" data-tone="1" disabled><span class="mark">ā</span><span class="lbl">1st · high</span></button>
+      <button class="tg-tone" type="button" data-tone="2" disabled><span class="mark">á</span><span class="lbl">2nd · rising</span></button>
+      <button class="tg-tone" type="button" data-tone="3" disabled><span class="mark">ǎ</span><span class="lbl">3rd · dip</span></button>
+      <button class="tg-tone" type="button" data-tone="4" disabled><span class="mark">à</span><span class="lbl">4th · falling</span></button>
+    </div>
+
+    <div class="tg-feedback" id="tgFeedback" role="status" aria-live="polite"></div>
+
+    <div class="tg-start">
+      <button class="btn btn-primary" type="button" id="tgStart">Start 60-second drill</button>
+    </div>
+
+    <div class="tg-stats" id="tgStats" hidden>
+      <div class="tg-stat"><span class="n" id="st1">0</span><span class="k">1st</span></div>
+      <div class="tg-stat"><span class="n" id="st2">0</span><span class="k">2nd</span></div>
+      <div class="tg-stat"><span class="n" id="st3">0</span><span class="k">3rd</span></div>
+      <div class="tg-stat"><span class="n" id="st4">0</span><span class="k">4th</span></div>
+    </div>
+  </div>
+
+  <p class="tg-note">Audio from the audio-cmn recording set. Scores are stored on this device only.</p>
+</main>
+
+<div id="app-footer"></div>
+<script src="shared-nav.js?v=1"></script>
+<script src="bottom-nav.js?v=1"></script>
+<script src="search.js?v=2"></script>
+<script>
+(function () {
+  /* Characters chosen so every tone appears with a common syllable. */
+  var BANK = [
+    { h: '妈', p: 'mā', t: 1 }, { h: '八', p: 'bā', t: 1 }, { h: '天', p: 'tiān', t: 1 },
+    { h: '书', p: 'shū', t: 1 }, { h: '三', p: 'sān', t: 1 }, { h: '高', p: 'gāo', t: 1 },
+    { h: '麻', p: 'má', t: 2 }, { h: '人', p: 'rén', t: 2 }, { h: '来', p: 'lái', t: 2 },
+    { h: '学', p: 'xué', t: 2 }, { h: '谁', p: 'shéi', t: 2 }, { h: '忙', p: 'máng', t: 2 },
+    { h: '马', p: 'mǎ', t: 3 }, { h: '你', p: 'nǐ', t: 3 }, { h: '好', p: 'hǎo', t: 3 },
+    { h: '我', p: 'wǒ', t: 3 }, { h: '水', p: 'shuǐ', t: 3 }, { h: '小', p: 'xiǎo', t: 3 },
+    { h: '骂', p: 'mà', t: 4 }, { h: '大', p: 'dà', t: 4 }, { h: '是', p: 'shì', t: 4 },
+    { h: '去', p: 'qù', t: 4 }, { h: '看', p: 'kàn', t: 4 }, { h: '快', p: 'kuài', t: 4 }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var playBtn = $('tgPlay'), startBtn = $('tgStart'), promptEl = $('tgPrompt');
+  var feedback = $('tgFeedback'), scoreEl = $('tgScore'), timeEl = $('tgTime');
+  var tones = Array.prototype.slice.call(document.querySelectorAll('.tg-tone'));
+  var stats = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  var misses = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+  var running = false, current = null, correct = 0, total = 0, endsAt = 0, tick = null;
+  var audio = null, audioUrls = [];
+
+  function stopAudio() {
+    if (audio) { try { audio.pause(); } catch (e) {} audio = null; }
+    audioUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    audioUrls = [];
+  }
+
+  function play(item) {
+    stopAudio();
+    return fetch('/api/dictionary/audio/' + encodeURIComponent(item.h) +
+                 '?pinyin=' + encodeURIComponent(item.p))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var clips = (data && data.clips) || [];
+        if (!clips.length) return false;
+        return fetch(clips[0])
+          .then(function (r) { return r.ok ? r.blob() : null; })
+          .then(function (blob) {
+            if (!blob) return false;
+            var url = URL.createObjectURL(blob);
+            audioUrls.push(url);
+            audio = new Audio(url);
+            return audio.play().then(function () { return true; }).catch(function () { return false; });
+          });
+      })
+      .catch(function () { return false; });
+  }
+
+  /* Weight the next item toward tones with the most misses. */
+  function pick() {
+    var pool = BANK.slice();
+    var weighted = [];
+    pool.forEach(function (item) {
+      var w = 1 + misses[item.t] * 2;
+      for (var i = 0; i < w; i++) weighted.push(item);
+    });
+    var choice = weighted[Math.floor(Math.random() * weighted.length)];
+    if (current && choice.h === current.h && weighted.length > 1) return pick();
+    return choice;
+  }
+
+  function setEnabled(on) {
+    tones.forEach(function (b) { b.disabled = !on; });
+    playBtn.disabled = !on;
+  }
+
+  function clearMarks() {
+    tones.forEach(function (b) { b.classList.remove('is-right', 'is-wrong'); });
+  }
+
+  function next() {
+    if (!running) return;
+    clearMarks();
+    feedback.textContent = '';
+    current = pick();
+    promptEl.textContent = 'Which tone did you hear?';
+    setEnabled(true);
+    play(current).then(function (ok) {
+      if (!ok) promptEl.textContent = 'Audio unavailable — press the speaker to retry.';
+    });
+  }
+
+  function answer(tone) {
+    if (!running || !current) return;
+    total += 1;
+    var right = tone === current.t;
+    if (right) {
+      correct += 1;
+      stats[current.t] += 1;
+      feedback.textContent = 'Correct — ' + current.p + ' (' + current.h + ')';
+      document.dispatchEvent(new Event('hanverse:correct'));
+    } else {
+      misses[current.t] += 1;
+      feedback.textContent = 'It was ' + current.t + ' — ' + current.p + ' (' + current.h + ')';
+      document.dispatchEvent(new Event('hanverse:wrong'));
+    }
+    tones.forEach(function (b) {
+      var t = Number(b.dataset.tone);
+      if (t === current.t) b.classList.add('is-right');
+      else if (t === tone) b.classList.add('is-wrong');
+    });
+    setEnabled(false);
+    scoreEl.textContent = correct + ' correct of ' + total;
+    [1, 2, 3, 4].forEach(function (t) { $('st' + t).textContent = stats[t]; });
+    setTimeout(next, right ? 550 : 1100);
+  }
+
+  function finish() {
+    running = false;
+    clearInterval(tick);
+    setEnabled(false);
+    stopAudio();
+    timeEl.textContent = '0s';
+    promptEl.textContent = 'Drill complete.';
+    var pct = total ? Math.round((correct / total) * 100) : 0;
+    feedback.textContent = correct + '/' + total + ' correct (' + pct + '%)';
+    startBtn.textContent = 'Go again';
+    startBtn.disabled = false;
+    try {
+      var best = Number(localStorage.getItem('hanverse_tone_best') || 0);
+      if (correct > best) localStorage.setItem('hanverse_tone_best', String(correct));
+    } catch (e) { /* private mode */ }
+  }
+
+  function start() {
+    running = true;
+    correct = 0; total = 0;
+    stats = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    misses = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    [1, 2, 3, 4].forEach(function (t) { $('st' + t).textContent = '0'; });
+    scoreEl.textContent = '0 correct of 0';
+    $('tgStats').hidden = false;
+    startBtn.disabled = true;
+    startBtn.textContent = 'Drill running…';
+    endsAt = Date.now() + 60000;
+    timeEl.textContent = '60s';
+    tick = setInterval(function () {
+      var left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      timeEl.textContent = left + 's';
+      if (left <= 0) finish();
+    }, 250);
+    next();
+  }
+
+  startBtn.addEventListener('click', start);
+  playBtn.addEventListener('click', function () { if (current) play(current); });
+  tones.forEach(function (b) {
+    b.addEventListener('click', function () { answer(Number(b.dataset.tone)); });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!running) return;
+    if (e.key >= '1' && e.key <= '4') { e.preventDefault(); answer(Number(e.key)); }
+    if (e.key === ' ' && current) { e.preventDefault(); play(current); }
+  });
+})();
+</script>
+</body>
+</html>
