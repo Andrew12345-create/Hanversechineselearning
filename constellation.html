@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Streak Constellation | HanVerse</title>
+<link rel="canonical" href="https://learn-hanverse.netlify.app/constellation.html">
+<meta name="description" content="Every study day lights a star. Watch your HanVerse streak become a constellation." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="HanVerse" />
+<meta property="og:title" content="Streak Constellation | HanVerse" />
+<meta property="og:description" content="Every study day lights a star." />
+<meta property="og:image" content="https://learn-hanverse.netlify.app/assets/mascot/states/hanpan-happy.png" />
+<meta property="og:url" content="https://learn-hanverse.netlify.app/constellation.html" />
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/png" href="Hanverse-logo2.png" />
+<link rel="stylesheet" href="hanverse.css?v=2" />
+<script src="theme.js?v=1"></script>
+<script src="icons.js?v=2" defer></script>
+<style>
+  body { font-family: var(--font-body); background: var(--bg); color: var(--navy); margin: 0; }
+  .cs-page { max-width: 680px; margin: 0 auto; padding: 24px 20px 90px; }
+  .cs-head { text-align: center; margin-bottom: 16px; }
+  .cs-head h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .cs-head p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .cs-card { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 14px; box-shadow: var(--shadow-xs); }
+  .cs-sky { display: block; width: 100%; height: 300px; border-radius: var(--r-md); background: #0B1B33; }
+  .cs-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .cs-stat { text-align: center; padding: 10px 6px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--white); }
+  .cs-num { font-family: var(--font-head); font-weight: 900; font-size: 1.35rem; color: var(--blue-dark); line-height: 1.1; }
+  .cs-lab { font-size: .68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-top: 3px; }
+  .cs-note { margin-top: 14px; font-size: .74rem; color: var(--muted); text-align: center; }
+  @media (max-width: 420px) { .cs-sky { height: 240px; } }
+</style>
+</head>
+<body data-panda="companion" data-topnav="keep">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-nav"></div>
+
+<main id="main" class="cs-page">
+  <div class="cs-head">
+    <h1>Streak Constellation</h1>
+    <p>Every day you study lights a star.</p>
+  </div>
+
+  <div class="cs-card">
+    <canvas class="cs-sky" id="csSky" aria-label="Your streak constellation"></canvas>
+    <div class="cs-stats">
+      <div class="cs-stat"><div class="cs-num" id="csStreak">0</div><div class="cs-lab">Day streak</div></div>
+      <div class="cs-stat"><div class="cs-num" id="csStars">0</div><div class="cs-lab">Stars lit</div></div>
+      <div class="cs-stat"><div class="cs-num" id="csBest">0</div><div class="cs-lab">Best</div></div>
+    </div>
+  </div>
+
+  <p class="cs-note">Stars are drawn from your streak length. Brighter stars are more recent days.</p>
+</main>
+
+<div id="app-footer"></div>
+<script src="shared-nav.js?v=1"></script>
+<script src="bottom-nav.js?v=1"></script>
+<script src="search.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $('csSky');
+  var ctx = canvas.getContext('2d');
+  var streak = 0;
+  var best = 0;
+
+  function sizeCanvas() {
+    var dpr = window.devicePixelRatio || 1;
+    var r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  /* Deterministic pseudo-random so a given day always lands on the same star. */
+  function rand(seed) {
+    var x = Math.sin(seed * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function draw() {
+    var w = canvas.getBoundingClientRect().width;
+    var h = canvas.getBoundingClientRect().height;
+    ctx.clearRect(0, 0, w, h);
+
+    /* background sky */
+    var grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#0B1B33');
+    grad.addColorStop(1, '#12294A');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    /* faint background dust */
+    for (var d = 0; d < 90; d++) {
+      var dx = rand(d + 1) * w;
+      var dy = rand(d + 501) * h;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.05 + rand(d + 99) * 0.10).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(dx, dy, 0.8 + rand(d + 7) * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (streak <= 0) {
+      ctx.fillStyle = 'rgba(232,241,250,.55)';
+      ctx.font = '600 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('No stars yet — finish a lesson to light the first one.', w / 2, h / 2);
+      return;
+    }
+
+    /* constellation: one star per streak day, connected in order */
+    var pts = [];
+    var n = Math.min(streak, 60);
+    for (var i = 0; i < n; i++) {
+      var t = n === 1 ? 0.5 : i / (n - 1);
+      var x = w * (0.12 + 0.76 * t) + (rand(i + 11) - 0.5) * w * 0.10;
+      var y = h * (0.30 + rand(i + 23) * 0.42);
+      pts.push({ x: x, y: y, age: (n - 1 - i) / Math.max(1, n - 1) });
+    }
+
+    /* lines */
+    ctx.strokeStyle = 'rgba(37,99,235,.45)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+    ctx.stroke();
+
+    /* stars: newer = brighter and larger */
+    pts.forEach(function (p) {
+      var glow = 0.35 + (1 - p.age) * 0.65;
+      var rad = 1.6 + (1 - p.age) * 2.6;
+
+      var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 4);
+      g.addColorStop(0, 'rgba(147,197,253,' + (glow * 0.55).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(147,197,253,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad * 4, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = 'rgba(245,249,255,' + glow.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  function render() {
+    $('csStreak').textContent = streak;
+    $('csStars').textContent = Math.min(streak, 60);
+    $('csBest').textContent = best;
+    draw();
+  }
+
+  function localBest() {
+    try { return Number(localStorage.getItem('hanverse_best_streak') || 0) || 0; } catch (e) { return 0; }
+  }
+
+  function apply(streakDays) {
+    streak = Math.max(0, Number(streakDays) || 0);
+    best = Math.max(streak, localBest());
+    try { localStorage.setItem('hanverse_best_streak', String(best)); } catch (e) { /* private mode */ }
+    render();
+  }
+
+  fetch('/api/my/progress', { credentials: 'same-origin' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      var s = data && (data.streak_days != null ? data.streak_days : data.streakDays);
+      apply(s != null ? s : 0);
+    })
+    .catch(function () { apply(0); });
+
+  window.addEventListener('resize', function () { sizeCanvas(); draw(); });
+  sizeCanvas();
+  draw();
+})();
+</script>
+</body>
+</html>
