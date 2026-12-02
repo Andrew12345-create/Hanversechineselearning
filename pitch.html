@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pitch Trainer | HanVerse</title>
+<link rel="canonical" href="https://learn-hanverse.netlify.app/pitch.html">
+<meta name="description" content="See your Mandarin tone as a live pitch curve against the ideal contour. Speak, watch the line, fix the tone." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="HanVerse" />
+<meta property="og:title" content="Pitch Trainer | HanVerse" />
+<meta property="og:description" content="See your Mandarin tone as a live pitch curve against the ideal contour." />
+<meta property="og:image" content="https://learn-hanverse.netlify.app/assets/mascot/states/hanpan-listening.png" />
+<meta property="og:url" content="https://learn-hanverse.netlify.app/pitch.html" />
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/png" href="Hanverse-logo2.png" />
+<link rel="stylesheet" href="hanverse.css?v=2" />
+<script src="theme.js?v=1"></script>
+<script src="icons.js?v=2" defer></script>
+<style>
+  body { font-family: var(--font-body); background: var(--bg); color: var(--navy); margin: 0; }
+  .pt-page { max-width: 680px; margin: 0 auto; padding: 24px 20px 90px; }
+  .pt-head { text-align: center; margin-bottom: 18px; }
+  .pt-head h1 { font-size: 1.5rem; margin: 0 0 6px; }
+  .pt-head p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .pt-card { background: var(--white); border: 1.5px solid var(--line); border-radius: var(--r-lg); padding: 18px; box-shadow: var(--shadow-xs); }
+  .pt-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .pt-tone { border: 1.5px solid var(--line); background: var(--white); color: var(--navy); border-radius: var(--r-md); padding: 10px 4px; cursor: pointer; font-family: var(--font-head); font-weight: 800; font-size: .82rem; transition: background .16s, border-color .16s; }
+  .pt-tone:hover { background: var(--blue-50); border-color: var(--blue-mid); }
+  .pt-tone.is-on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .pt-tone small { display: block; font-weight: 600; font-size: .68rem; opacity: .8; margin-top: 2px; }
+  .pt-stage { position: relative; border-radius: var(--r-md); overflow: hidden; background: var(--blue-50); border: 1.5px solid var(--line); }
+  .pt-canvas { display: block; width: 100%; height: 220px; }
+  .pt-legend { display: flex; gap: 14px; justify-content: center; font-size: .72rem; color: var(--muted); padding: 8px 0 0; font-weight: 700; }
+  .pt-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .pt-controls { display: flex; gap: 10px; margin-top: 14px; }
+  .pt-controls .btn { flex: 1; }
+  .pt-score { margin-top: 14px; text-align: center; font-family: var(--font-head); font-weight: 800; font-size: 1.05rem; color: var(--blue-dark); min-height: 1.4em; }
+  .pt-hint { margin-top: 6px; text-align: center; font-size: .78rem; color: var(--muted); min-height: 1.2em; }
+  .pt-note { margin-top: 16px; font-size: .74rem; color: var(--muted); text-align: center; }
+  /* The companion is fixed bottom-right at z-index 1200 and the plot fills the
+     viewport, so it cannot clear the canvas at any size. Hide it here: a panda
+     covering the contour the learner is watching is worse than no panda. */
+  .panda-companion { display: none; }
+  @media (max-width: 420px) { .pt-canvas { height: 180px; } }
+</style>
+</head>
+<body data-panda="companion" data-topnav="keep">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="app-nav"></div>
+
+<main id="main" class="pt-page">
+  <div class="pt-head">
+    <h1>Pitch Trainer</h1>
+    <p>Speak the syllable and watch your pitch against the ideal contour.</p>
+  </div>
+
+  <div class="pt-card">
+    <div class="pt-pick" id="ptPick">
+      <button class="pt-tone is-on" type="button" data-tone="1">1st<small>flat</small></button>
+      <button class="pt-tone" type="button" data-tone="2">2nd<small>rising</small></button>
+      <button class="pt-tone" type="button" data-tone="3">3rd<small>dip</small></button>
+      <button class="pt-tone" type="button" data-tone="4">4th<small>falling</small></button>
+    </div>
+
+    <div class="pt-stage">
+      <canvas class="pt-canvas" id="ptCanvas" aria-label="Live pitch contour"></canvas>
+    </div>
+    <div class="pt-legend">
+      <span><i style="background:var(--blue)"></i>Your voice</span>
+      <span><i style="background:var(--coral)"></i>Ideal tone</span>
+    </div>
+
+    <div class="pt-controls">
+      <button class="btn btn-primary" type="button" id="ptStart">Start listening</button>
+      <button class="btn btn-ghost" type="button" id="ptStop" disabled>Stop</button>
+    </div>
+
+    <div class="pt-score" id="ptScore"></div>
+    <div class="pt-hint" id="ptHint">Pick a tone, then press Start and hold the sound for about a second.</div>
+  </div>
+
+  <p class="pt-note">Audio is analysed on this device and never uploaded.</p>
+</main>
+
+<div id="app-footer"></div>
+<script src="shared-nav.js?v=1"></script>
+<script src="bottom-nav.js?v=1"></script>
+<script src="search.js?v=2"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $('ptCanvas');
+  var ctx = canvas.getContext('2d');
+  var scoreEl = $('ptScore');
+  var hintEl = $('ptHint');
+  var startBtn = $('ptStart');
+  var stopBtn = $('ptStop');
+
+  var tone = 1;
+  var audioCtx = null, stream = null, analyser = null, raf = 0;
+  var samples = [];
+  var running = false;
+
+  /* Ideal contours in normalised pitch space: 0 = low, 1 = high. */
+  var IDEAL = {
+    1: [[0, .78], [1, .78]],
+    2: [[0, .30], [1, .88]],
+    3: [[0, .42], [.45, .18], [1, .62]],
+    4: [[0, .90], [1, .22]]
+  };
+
+  function idealAt(t) {
+    var pts = IDEAL[tone];
+    for (var i = 1; i < pts.length; i++) {
+      if (t <= pts[i][0]) {
+        var a = pts[i - 1], b = pts[i];
+        var span = b[0] - a[0] || 1;
+        var k = (t - a[0]) / span;
+        return a[1] + (b[1] - a[1]) * k;
+      }
+    }
+    return pts[pts.length - 1][1];
+  }
+
+  function sizeCanvas() {
+    var dpr = window.devicePixelRatio || 1;
+    var r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function draw() {
+    var w = canvas.getBoundingClientRect().width;
+    var h = canvas.getBoundingClientRect().height;
+    ctx.clearRect(0, 0, w, h);
+
+    var pad = 16;
+    var plotW = w - pad * 2;
+    var plotH = h - pad * 2;
+
+    /* grid */
+    ctx.strokeStyle = 'rgba(37,99,235,.14)';
+    ctx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var y = pad + (plotH / 4) * g;
+      ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(pad + plotW, y); ctx.stroke();
+    }
+
+    /* ideal contour */
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--coral').trim() || '#F97316';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    for (var i = 0; i <= 60; i++) {
+      var t = i / 60;
+      var x = pad + plotW * t;
+      var yy = pad + plotH * (1 - idealAt(t));
+      if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* live trace */
+    if (samples.length > 1) {
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--blue').trim() || '#2563EB';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      samples.forEach(function (s, idx) {
+        var x = pad + plotW * s.t;
+        var yy = pad + plotH * (1 - s.v);
+        if (idx === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      });
+      ctx.stroke();
+    }
+  }
+
+  /* Autocorrelation pitch detection on a time-domain buffer. */
+  function detectPitch(buf, sampleRate) {
+    var SIZE = buf.length;
+    var rms = 0;
+    for (var i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / SIZE);
+    if (rms < 0.01) return -1;
+
+    var r1 = 0, r2 = SIZE - 1, thres = 0.2;
+    for (var j = 0; j < SIZE / 2; j++) { if (Math.abs(buf[j]) < thres) { r1 = j; break; } }
+    for (var k = 1; k < SIZE / 2; k++) { if (Math.abs(buf[SIZE - k]) < thres) { r2 = SIZE - k; break; } }
+
+    var b = buf.slice(r1, r2);
+    var n = b.length;
+    if (n < 64) return -1;
+
+    var c = new Float32Array(n).fill(0);
+    for (var lag = 0; lag < n; lag++) {
+      for (var m = 0; m < n - lag; m++) c[lag] += b[m] * b[m + lag];
+    }
+
+    var d = 0;
+    while (d < n - 1 && c[d] > c[d + 1]) d++;
+    var maxval = -1, maxpos = -1;
+    for (var p = d; p < n; p++) {
+      if (c[p] > maxval) { maxval = c[p]; maxpos = p; }
+    }
+    if (maxpos <= 0) return -1;
+
+    var t0 = maxpos;
+    var x1 = c[t0 - 1], x2 = c[t0], x3 = c[t0 + 1];
+    var a = (x1 + x3 - 2 * x2) / 2;
+    var bb = (x3 - x1) / 2;
+    if (a) t0 = t0 - bb / (2 * a);
+
+    return sampleRate / t0;
+  }
+
+  var startedAt = 0;
+  var buf = null;
+
+  function loop() {
+    if (!running) return;
+    analyser.getFloatTimeDomainData(buf);
+    var hz = detectPitch(buf, audioCtx.sampleRate);
+
+    if (hz > 60 && hz < 500) {
+      /* map 80-400 Hz onto 0..1 */
+      var v = (Math.log(hz) - Math.log(80)) / (Math.log(400) - Math.log(80));
+      v = Math.max(0, Math.min(1, v));
+      var t = Math.min(1, (performance.now() - startedAt) / 1400);
+      samples.push({ t: t, v: v });
+      if (samples.length > 400) samples.shift();
+    }
+
+    draw();
+    raf = requestAnimationFrame(loop);
+  }
+
+  function score() {
+    if (samples.length < 8) return null;
+    var err = 0;
+    samples.forEach(function (s) { err += Math.abs(s.v - idealAt(s.t)); });
+    err = err / samples.length;
+    return Math.max(0, Math.round(100 - err * 220));
+  }
+
+  function stop() {
+    running = false;
+    cancelAnimationFrame(raf);
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    if (audioCtx && audioCtx.state !== 'closed') { audioCtx.close(); audioCtx = null; }
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+
+    var s = score();
+    if (s === null) {
+      scoreEl.textContent = '';
+      hintEl.textContent = 'No voice detected. Try again a little louder.';
+    } else {
+      scoreEl.textContent = s + ' / 100';
+      hintEl.textContent = s >= 80 ? 'That contour matches the tone.' :
+        s >= 55 ? 'Close — watch the shape of the dashed line.' :
+        'The curve drifted. Try holding a steadier pitch.';
+      document.dispatchEvent(new Event(s >= 80 ? 'hanverse:correct' : 'hanverse:wrong'));
+    }
+  }
+
+  startBtn.addEventListener('click', function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      hintEl.textContent = 'This browser cannot reach the microphone.';
+      return;
+    }
+    startBtn.disabled = true;
+    hintEl.textContent = 'Listening… hold the sound.';
+    scoreEl.textContent = '';
+
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } })
+      .then(function (s) {
+        stream = s;
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        buf = new Float32Array(analyser.fftSize);
+        audioCtx.createMediaStreamSource(s).connect(analyser);
+        samples = [];
+        startedAt = performance.now();
+        running = true;
+        stopBtn.disabled = false;
+        sizeCanvas();
+        loop();
+        setTimeout(function () { if (running) stop(); }, 1600);
+      })
+      .catch(function () {
+        startBtn.disabled = false;
+        hintEl.textContent = 'Microphone permission was refused.';
+      });
+  });
+
+  stopBtn.addEventListener('click', stop);
+
+  Array.prototype.forEach.call($('ptPick').children, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call($('ptPick').children, function (o) { o.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      tone = Number(b.dataset.tone);
+      samples = [];
+      scoreEl.textContent = '';
+      hintEl.textContent = 'Tone ' + tone + ' selected. Press Start and hold the sound.';
+      draw();
+    });
+  });
+
+  window.addEventListener('resize', function () { sizeCanvas(); draw(); });
+  sizeCanvas();
+  draw();
+})();
+</script>
+</body>
+</html>
