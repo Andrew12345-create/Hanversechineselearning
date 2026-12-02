@@ -1074,3 +1074,66 @@ html.icons-failed .icon { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .panda-btn, .panda-bubble { transition: none; }
 }
+
+/* =============================================
+   DARK THEME (theme.js)
+   Token overrides only, so every component that reads a token follows.
+   ============================================= */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B1B33;
+  --white: #10233D;
+  --ink: #E8F1FA;
+  --navy: #F5F9FF;
+  --muted: #8FAECB;
+  --soft: #7E9CBB;
+  --line: #1E3A5F;
+  --blue-50: #12294A;
+  --blue-100: #17355C;
+  --coral-50: #3A2110;
+  --coral-100: #4A2A14;
+  --green-50: #0D2B1E;
+  --amber-50: #332705;
+  --teal-50: #0B2E2B;
+  --shadow-xs: 0 2px 8px rgba(0, 0, 0, .35);
+  --shadow-sm: 0 6px 20px rgba(0, 0, 0, .40);
+  --shadow: 0 16px 48px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 28px 72px rgba(0, 0, 0, .55);
+}
+html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+html[data-theme="dark"] :where(.card, .panel, .sheet, .hw-card, .tg-card, .rv-card) {
+  background: var(--white); border-color: var(--line);
+}
+html[data-theme="dark"] :where(input, select, textarea) {
+  background: #0E2138; color: var(--ink); border-color: var(--line);
+}
+html[data-theme="dark"] :where(.btn-ghost, .btn-soft) {
+  background: #14304F; color: var(--ink); border-color: var(--line);
+}
+html[data-theme="dark"] .hv-search-btn { background: #14304F; color: var(--muted); border-color: var(--line); }
+html[data-theme="dark"] .hv-search-btn:hover { background: var(--blue-100); color: var(--blue); }
+html[data-theme="dark"] .panda-btn,
+html[data-theme="dark"] .panda-bubble { background: var(--white); border-color: var(--line); color: var(--ink); }
+html[data-theme="dark"] .hw-wrap { background: var(--white); border-color: var(--line); }
+html[data-theme="dark"] .hw-guide path { stroke: #1E3A5F; }
+html[data-theme="dark"] .tg-tone,
+html[data-theme="dark"] .hw-pick { background: var(--white); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] .tg-tone:hover:not(:disabled),
+html[data-theme="dark"] .hw-pick:hover { background: var(--blue-50); border-color: var(--blue-mid); }
+html[data-theme="dark"] .tg-tone.is-right { background: var(--green-50); border-color: var(--green); }
+html[data-theme="dark"] .tg-tone.is-wrong { background: #331414; border-color: #F87171; }
+html[data-theme="dark"] .tg-stat { border-color: var(--line); }
+html[data-theme="dark"] .theme-toggle { background: #14304F; color: var(--ink); border-color: var(--line); }
+
+/* Toggle button, shared by every page that mounts the nav. */
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0; margin-left: 4px;
+  flex: 0 0 auto; cursor: pointer;
+  border: 1.5px solid var(--line); border-radius: var(--r-sm);
+  background: var(--white); color: var(--muted);
+  transition: color .18s, border-color .18s, background .18s;
+}
+.theme-toggle:hover { color: var(--blue); border-color: var(--blue-mid); background: var(--blue-50); }
+.theme-toggle .icon { width: 18px; height: 18px; }
+@media (max-width: 1024px) { .theme-toggle { width: 40px; height: 40px; } }
