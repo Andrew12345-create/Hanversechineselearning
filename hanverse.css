@@ -495,8 +495,8 @@ main { padding-top: 100px; }
 .legal .back-link:hover { color: var(--blue); }
 
 /* ─── FOOTER (shared) ─── */
-footer { padding: 32px 0 48px; background: var(--white); border-top: 1px solid var(--line); }
-.footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 22px; }
+footer { width: 100%; flex: 0 0 100%; padding: 32px 0 48px; background: var(--white); border-top: 1px solid var(--line); }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 22px; }
 .footer-brand { font-family: var(--font-head); font-weight: 900; color: var(--navy); font-size: 16px; }
 .footer-inner p { font-size: 11px; color: var(--muted); margin-top: 3px; }
 .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
@@ -726,6 +726,14 @@ html { font-size: clamp(15px, 0.955rem + 0.15vw, 17px); }
 }
 .hud-chip.flame { background: #FFF7ED; color: #C2410C; }
 .hud-bell-slot { display: inline-flex; align-items: center; margin-left: 2px; }
+/* Very narrow phones: drop the brand wordmark and tighten the chips so the
+   search button and bell stay inside the pill. */
+@media (max-width: 380px) {
+  .hud { padding: 0 8px; gap: 6px; }
+  .hud-brand { font-size: 0; gap: 0; }
+  .hud-brand img { width: 28px; height: 28px; }
+  .hud-chip { padding: 6px 9px; font-size: 11px; }
+}
 #hud-bell-slot #hn-bell { width: 38px; height: 38px; border: 0; background: var(--blue-50); }
 [data-theme="dark"] .hud {
   background: rgba(18,40,58,.92); border-color: rgba(36,68,88,.85);
@@ -739,6 +747,10 @@ html { font-size: clamp(15px, 0.955rem + 0.15vw, 17px); }
 /* Pages with their own top header: keep the floating bell clear of the title. */
 body[data-hud="off"] .app-header,
 body[data-hud="off"] .header .header-inner { padding-right: 62px; }
+@media (max-width: 400px) {
+  body[data-hud="off"] .app-header,
+  body[data-hud="off"] .header .header-inner { padding-right: 46px; }
+}
 
 /* ─── MOBILE: the floating pill + More sheet are the only global nav ─── */
 @media (max-width: 1024px) {
