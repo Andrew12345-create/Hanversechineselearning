@@ -8,7 +8,7 @@
 // ============================================================
 'use strict';
 
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = 'hanverse-' + VERSION;
 
 const PRECACHE_URLS = [
@@ -36,7 +36,7 @@ const WARM_URLS = [
   '/refund-policy.html', '/cookie-policy.html', '/compliance.html',
   '/legal.css?v=1', '/features-client.js?v=1',
   '/notifications-client.js?v=1', '/notifications.js?v=1',
-  '/search.js?v=1',
+  '/search.js?v=2',
   '/js/auth-fetch.js?v=1'
 ];
 

@@ -203,9 +203,10 @@
     var narrow = window.matchMedia('(max-width: 1024px)').matches;
     var nav = document.getElementById('navbar');
 
-    /* .nav-auth is exempt from the hide rule, so it stays visible on phones
-       and is still the right home for the button. */
-    var navStaysVisible = nav && (nav.classList.contains('nav-auth') || !narrow);
+    /* .nav-auth is exempt from the hide rule, and data-topnav="keep" opts a
+       page out of it entirely, so both stay visible on phones. */
+    var keepTopnav = document.body && document.body.dataset.topnav === 'keep';
+    var navStaysVisible = nav && (nav.classList.contains('nav-auth') || keepTopnav || !narrow);
 
     if (navStaysVisible) {
       var links = nav.querySelector('.nav-links');
