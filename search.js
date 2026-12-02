@@ -182,25 +182,48 @@
       .catch(function () { /* offline or no API — local results stand */ });
   }
 
-  function mountButton() {
-    if (document.querySelector('.hv-search-btn')) return;
+  function makeButton() {
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'hv-search-btn';
     btn.setAttribute('aria-label', 'Search HanVerse (Ctrl+K)');
     btn.innerHTML = icon('search');
     btn.addEventListener('click', open);
+    return btn;
+  }
 
-    /* Pages with the shared nav get the button in the link row. App-shell
-       pages keep their own header, so it goes at the end of that instead. */
+  function mountButton() {
+    if (document.querySelector('.hv-search-btn')) return;
+    var btn = makeButton();
+
+    /* hanverse.css hides the top nav at <=1024px in favour of the HUD strip
+       and tab bar. Decide from the media query rather than computed style:
+       at script time the stylesheet may not have applied yet, which made the
+       nav look visible and left the button inside a hidden element. */
+    var narrow = window.matchMedia('(max-width: 1024px)').matches;
     var nav = document.getElementById('navbar');
-    if (nav) {
+
+    if (nav && !narrow) {
       var links = nav.querySelector('.nav-links');
       (links || nav).appendChild(btn);
       return;
     }
+
+    var hud = document.querySelector('.hud');
+    if (hud) { btn.classList.add('hv-search-btn-hud'); hud.appendChild(btn); return; }
+
+    /* App-shell pages (class, settings, notifications) keep their own header
+       and opt out of the HUD with data-hud="off". */
     var header = document.querySelector('.app-header, .header-inner, .header');
-    if (header) header.appendChild(btn);
+    if (header) { header.appendChild(btn); return; }
+
+    /* bottom-nav.js injects the HUD after this script runs. */
+    var tries = 0;
+    var timer = setInterval(function () {
+      if (document.querySelector('.hv-search-btn') || ++tries > 20) { clearInterval(timer); return; }
+      var h = document.querySelector('.hud');
+      if (h) { btn.classList.add('hv-search-btn-hud'); h.appendChild(btn); clearInterval(timer); }
+    }, 150);
   }
 
   document.addEventListener('keydown', function (e) {
