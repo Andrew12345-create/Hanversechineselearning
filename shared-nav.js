@@ -116,4 +116,15 @@
         '</div>' +
       '</footer>';
   }
+
+  /* Companion panda: loaded here so a page opts in with one body attribute
+     instead of carrying another script tag. */
+  if (document.body && document.body.dataset.panda === 'companion' &&
+      !document.querySelector('script[data-panda-companion]')) {
+    var s = document.createElement('script');
+    s.src = 'panda-companion.js?v=1';
+    s.defer = true;
+    s.setAttribute('data-panda-companion', '');
+    document.head.appendChild(s);
+  }
 })();

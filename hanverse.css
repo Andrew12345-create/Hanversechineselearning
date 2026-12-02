@@ -1038,3 +1038,39 @@ html.icons-failed .icon { display: none; }
 .hw-canvas { position: relative; display: block; touch-action: none; cursor: crosshair; }
 .hw-status { margin: 0; font-size: .82rem; color: var(--muted); text-align: center; min-height: 1.2em; }
 .hw-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* =============================================
+   COMPANION PANDA (panda-companion.js)
+   ============================================= */
+.panda-companion {
+  position: fixed; right: 16px; bottom: 84px; z-index: 1200;
+  display: flex; align-items: flex-end; gap: 10px;
+  pointer-events: none;
+}
+.panda-companion > * { pointer-events: auto; }
+.panda-btn {
+  width: 56px; height: 56px; padding: 0; border: 0; border-radius: var(--pill);
+  background: var(--white); box-shadow: var(--shadow-sm);
+  display: grid; place-items: center; cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.panda-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.panda-btn img { width: 56px; height: 56px; display: block; border-radius: var(--pill); }
+.panda-bubble {
+  max-width: 210px; padding: 9px 13px; border-radius: var(--r-md);
+  background: var(--white); color: var(--ink); font-size: .8rem; font-weight: 600;
+  box-shadow: var(--shadow-sm); border: 1.5px solid var(--line);
+  opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s;
+  pointer-events: none;
+}
+.panda-companion.is-open .panda-bubble { opacity: 1; transform: translateY(0); }
+.panda-companion[data-state="happy"] .panda-btn { box-shadow: 0 0 0 3px var(--green-50), var(--shadow-sm); }
+.panda-companion[data-state="thinking"] .panda-btn { box-shadow: 0 0 0 3px var(--amber-50), var(--shadow-sm); }
+.panda-companion[data-state="listening"] .panda-btn { box-shadow: 0 0 0 3px var(--teal-50), var(--shadow-sm); }
+@media (max-width: 560px) {
+  .panda-companion { right: 12px; bottom: 78px; }
+  .panda-bubble { max-width: 160px; font-size: .74rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panda-btn, .panda-bubble { transition: none; }
+}
