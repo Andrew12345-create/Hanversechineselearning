@@ -183,8 +183,7 @@
   }
 
   function mountButton() {
-    var nav = document.getElementById('navbar');
-    if (!nav || nav.querySelector('.hv-search-btn')) return;
+    if (document.querySelector('.hv-search-btn')) return;
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'hv-search-btn';
@@ -192,9 +191,16 @@
     btn.innerHTML = icon('search');
     btn.addEventListener('click', open);
 
-    var links = nav.querySelector('.nav-links');
-    if (links) links.appendChild(btn);
-    else nav.appendChild(btn);
+    /* Pages with the shared nav get the button in the link row. App-shell
+       pages keep their own header, so it goes at the end of that instead. */
+    var nav = document.getElementById('navbar');
+    if (nav) {
+      var links = nav.querySelector('.nav-links');
+      (links || nav).appendChild(btn);
+      return;
+    }
+    var header = document.querySelector('.app-header, .header-inner, .header');
+    if (header) header.appendChild(btn);
   }
 
   document.addEventListener('keydown', function (e) {
