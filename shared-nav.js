@@ -69,9 +69,7 @@
         brandMarkup() +
         '<div class="nav-links">' +
           '<a href="' + appLink('learn.html') + '">Learn</a>' +
-          '<a href="' + appLink('explore.html') + '">Explore</a>' +
           '<a href="' + appLink('practice.html') + '">Practice</a>' +
-          '<a href="' + appLink('roadmap.html') + '">Roadmap</a>' +
           '<a href="' + appLink('dictionary.html') + '">Dictionary</a>' +
           '<a href="' + appLink('parents.html') + '">Parents</a>' +
         '</div>' +
