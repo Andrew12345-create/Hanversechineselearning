@@ -24,39 +24,39 @@
 <script src="nav-user.js?v=1"></script>
 <style>
   .vocab-hero { max-width: 860px; margin: 0 auto; padding: 28px 16px 10px; }
-  .vocab-hero h1 { font-size: 1.6rem; color: var(--navy, #0F2340); margin: 4px 0 2px; }
-  .vocab-hero .sub { color: var(--muted, #5D7A9A); font-size: .9rem; }
+  .vocab-hero h1 { font-size: 1.6rem; color: var(--navy); margin: 4px 0 2px; }
+  .vocab-hero .sub { color: var(--muted); font-size: .9rem; }
   .vocab-stats { display: flex; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
-  .vocab-stat { flex: 1; min-width: 100px; background: #fff; border: 1.5px solid #D5E3F0; border-radius: 14px; padding: 12px 14px; }
-  .vocab-stat b { display: block; font-size: 1.4rem; color: var(--navy, #0F2340); }
-  .vocab-stat span { font-size: .72rem; color: var(--muted, #5D7A9A); font-weight: 700; }
+  .vocab-stat { flex: 1; min-width: 100px; background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .vocab-stat b { display: block; font-size: 1.4rem; color: var(--navy); }
+  .vocab-stat span { font-size: .72rem; color: var(--muted); font-weight: 700; }
   .vocab-tools { display: flex; gap: 10px; margin: 12px 0 18px; flex-wrap: wrap; align-items: center; }
-  .vocab-search { flex: 1; min-width: 200px; padding: 11px 16px; border: 1.5px solid #D5E3F0; border-radius: 12px; font: inherit; font-size: .92rem; background: #fff; }
+  .vocab-search { flex: 1; min-width: 200px; padding: 11px 16px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; font-size: .92rem; background: #fff; }
   .vocab-search:focus-visible { outline: 3px solid #93C5FD; outline-offset: 1px; }
   .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chip { border: 1.5px solid #D5E3F0; background: #fff; color: #0F2340; border-radius: 999px; padding: 7px 14px; font-weight: 800; font-size: .76rem; cursor: pointer; }
-  .chip[aria-pressed="true"] { background: #2563EB; border-color: #2563EB; color: #fff; }
+  .chip { border: 1.5px solid var(--line); background: #fff; color: var(--navy); border-radius: 999px; padding: 7px 14px; font-weight: 800; font-size: .76rem; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
   .chip:focus-visible { outline: 3px solid #93C5FD; outline-offset: 1px; }
   .word-grid { max-width: 860px; margin: 0 auto 80px; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-  .word-card { background: #fff; border: 1.5px solid #D5E3F0; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .word-card { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
   .word-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .word-hz { font-size: 1.7rem; font-weight: 700; color: #0F2340; font-family: var(--font-cn); line-height: 1.15; }
-  .word-say { border: 0; background: #EFF6FF; color: #2563EB; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: .95rem; flex: none; }
-  .word-say:hover { background: #DBEAFE; }
+  .word-hz { font-size: 1.7rem; font-weight: 700; color: var(--navy); font-family: var(--font-cn); line-height: 1.15; }
+  .word-say { border: 0; background: var(--blue-50); color: var(--blue); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: .95rem; flex: none; }
+  .word-say:hover { background: var(--blue-100); }
   .word-say:focus-visible { outline: 3px solid #93C5FD; outline-offset: 1px; }
-  .word-py { font-size: .78rem; color: #2563EB; font-weight: 800; }
+  .word-py { font-size: .78rem; color: var(--blue); font-weight: 800; }
   .word-en { font-size: .85rem; color: #33475C; }
   .word-meta { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
   .mastery-dots { display: flex; gap: 3px; }
   .mastery-dots i { width: 8px; height: 8px; border-radius: 50%; background: #E2E8F0; }
-  .mastery-dots i.on { background: #16A34A; }
+  .mastery-dots i.on { background: var(--green); }
   .pill { font-size: .64rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
   .pill.due { background: #FEF3C7; color: #92400E; }
   .pill.weak { background: #FEE2E2; color: #991B1B; }
-  .pill.src { background: #EFF6FF; color: #1E40AF; }
-  .state-box { max-width: 860px; margin: 40px auto 120px; padding: 0 16px; text-align: center; color: var(--muted, #5D7A9A); }
+  .pill.src { background: var(--blue-50); color: #1E40AF; }
+  .state-box { max-width: 860px; margin: 40px auto 120px; padding: 0 16px; text-align: center; color: var(--muted); }
   .state-box .big { font-size: 44px; display: block; margin-bottom: 8px; }
-  .spinner { width: 34px; height: 34px; margin: 0 auto 10px; border: 4px solid #DBEAFE; border-top-color: #2563EB; border-radius: 50%; animation: vspin .8s linear infinite; }
+  .spinner { width: 34px; height: 34px; margin: 0 auto 10px; border: 4px solid var(--blue-100); border-top-color: var(--blue); border-radius: 50%; animation: vspin .8s linear infinite; }
   @keyframes vspin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 </style>
