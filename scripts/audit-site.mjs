@@ -29,14 +29,21 @@ const WARN = new Set(['inline-handler', 'no-main-landmark', 'no-skip-link']);
 const add = (page, kind, detail) => findings.push({ page, kind, detail, severity: WARN.has(kind) ? 'warn' : 'error' });
 
 // Tokens referenced by the shared stylesheets must exist in :root, and a
-// token must be defined once so later blocks cannot silently win.
+// token must be defined once so later blocks cannot silently win. Only :root
+// blocks are counted: a selector-scoped override such as
+// html[data-theme="dark"] is meant to win inside its scope, so it is not a
+// duplicate.
 for (const file of cssFiles) {
   const css = readFileSync(join(root, file), 'utf8');
   const localDefs = new Set(defined);
   const counts = new Map();
   for (const m of css.matchAll(/(--[a-z0-9-]+)\s*:/gi)) {
     localDefs.add(m[1]);
-    counts.set(m[1], (counts.get(m[1]) || 0) + 1);
+  }
+  for (const block of css.matchAll(/:root\s*\{([\s\S]*?)\}/g)) {
+    for (const m of block[1].matchAll(/(--[a-z0-9-]+)\s*:/gi)) {
+      counts.set(m[1], (counts.get(m[1]) || 0) + 1);
+    }
   }
   for (const m of css.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)) {
     if (!localDefs.has(m[1])) add(file, 'undefined-token', m[1]);
