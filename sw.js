@@ -15,7 +15,7 @@ const PRECACHE_URLS = [
   '/offline.html',
   '/index.html',
   '/hanverse.css?v=1', '/hanverse.js?v=1', '/nav-user.js?v=1',
-  '/icons.js?v=1', '/assets/icons/hanverse-icons.svg',
+  '/icons.js?v=2', '/assets/icons/hanverse-icons.svg',
   '/bottom-nav.js?v=1', '/shared-nav.js?v=1',
   '/manifest.json', '/Hanverse-logo.png', '/Hanverse-logo2.png'
 ];
