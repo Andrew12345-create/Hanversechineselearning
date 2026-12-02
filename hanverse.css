@@ -1157,7 +1157,34 @@ html[data-theme="dark"] .theme-toggle { background: #14304F; color: var(--ink); 
 .learn-next { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
 .learn-next .btn { flex: 0 1 auto; }
 
-/* Toggle button, shared by every page that mounts the nav. */.theme-toggle {
+/* Progress spine: one "you are here" strip on learn, roadmap and lesson. */
+.hv-spine {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 14px; margin: 0 0 18px;
+  background: var(--white); border: 1.5px solid var(--line);
+  border-radius: var(--r-md); box-shadow: var(--shadow-xs);
+  font-size: .78rem; font-weight: 700; color: var(--muted);
+}
+.hv-spine[hidden] { display: none; }
+.hv-spine-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.hv-spine-item .icon { width: 15px; height: 15px; color: var(--blue); }
+.hv-spine-item b { color: var(--navy); font-variant-numeric: tabular-nums; }
+.hv-spine-level {
+  padding: 2px 9px; border-radius: 999px;
+  background: var(--blue-50); color: var(--blue-dark);
+}
+.hv-spine-next {
+  margin-left: auto; color: var(--blue); text-decoration: none;
+  font-weight: 800; white-space: nowrap;
+}
+.hv-spine-next:hover { text-decoration: underline; }
+@media (max-width: 560px) {
+  .hv-spine { gap: 6px; padding: 9px 11px; font-size: .72rem; }
+  .hv-spine-next { margin-left: 0; width: 100%; }
+}
+html[data-theme="dark"] .hv-spine { background: var(--white); border-color: var(--line); }
+html[data-theme="dark"] .hv-spine-level { background: var(--blue-100); color: var(--ink); }
+.theme-toggle {
   display: inline-flex; align-items: center; justify-content: center;
   width: 36px; height: 36px; padding: 0; margin-left: 4px;
   flex: 0 0 auto; cursor: pointer;
