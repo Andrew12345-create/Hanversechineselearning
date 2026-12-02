@@ -8,11 +8,22 @@
 // ============================================================
 'use strict';
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'hanverse-' + VERSION;
 
 const PRECACHE_URLS = [
   '/offline.html',
+  '/index.html',
+  '/hanverse.css?v=1', '/hanverse.js?v=1', '/nav-user.js?v=1',
+  '/icons.js?v=1', '/assets/icons/hanverse-icons.svg',
+  '/bottom-nav.js?v=1', '/shared-nav.js?v=1',
+  '/manifest.json', '/Hanverse-logo.png', '/Hanverse-logo2.png'
+];
+
+/* Cached in the background after activation so the first visit is not blocked
+   by ~30 page downloads. Anything visited earlier is already cached by the
+   fetch handler; this just fills in the rest for offline use. */
+const WARM_URLS = [
   '/learn.html', '/lesson.html', '/roadmap.html', '/practice.html',
   '/talk.html', '/explore.html', '/profile.html', '/notifications.html',
   '/settings.html', '/placement.html', '/dashboard.html', '/parents.html',
@@ -21,26 +32,27 @@ const PRECACHE_URLS = [
   '/child-profile.html', '/parent-dashboard.html',
   '/adventures.html', '/adventures.js?v=1',
   '/vocabulary.html', '/class.html', '/worksheets.html', '/dictionary.html',
-  '/index.html', '/terms.html', '/privacy.html',
+  '/terms.html', '/privacy.html',
   '/refund-policy.html', '/cookie-policy.html', '/compliance.html',
-  '/hanverse.css?v=1', '/legal.css?v=1', '/hanverse.js?v=1', '/nav-user.js?v=1',
-  '/icons.js?v=1', '/assets/icons/hanverse-icons.svg',
-  '/bottom-nav.js?v=1', '/shared-nav.js?v=1', '/features-client.js?v=1',
+  '/legal.css?v=1', '/features-client.js?v=1',
   '/notifications-client.js?v=1', '/notifications.js?v=1',
-  '/js/auth-fetch.js?v=1',
-  '/manifest.json', '/Hanverse-logo.png', '/Hanverse-logo2.png'
+  '/js/auth-fetch.js?v=1'
 ];
+
+async function cacheUrls(urls) {
+  const cache = await caches.open(CACHE);
+  // Cache one-by-one: a single failed asset must not break the batch.
+  await Promise.all(urls.map(async (url) => {
+    try {
+      const res = await fetch(new Request(url, { cache: 'reload' }));
+      if (res && res.ok && !/\bno-store\b/i.test(res.headers.get('Cache-Control') || '')) await cache.put(url, res);
+    } catch (e) { /* offline or missing asset — skip */ }
+  }));
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    // Cache one-by-one: a single failed asset must not break install.
-    await Promise.all(PRECACHE_URLS.map(async (url) => {
-      try {
-        const res = await fetch(new Request(url, { cache: 'reload' }));
-        if (res && res.ok && !/\bno-store\b/i.test(res.headers.get('Cache-Control') || '')) await cache.put(url, res);
-      } catch (e) { /* offline or missing asset — skip */ }
-    }));
+    await cacheUrls(PRECACHE_URLS);
     await self.skipWaiting();
   })());
 });
@@ -50,6 +62,8 @@ self.addEventListener('activate', (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
+    // Warm the remaining pages without holding up activation.
+    cacheUrls(WARM_URLS).catch(() => {});
   })());
 });
 
