@@ -1,5 +1,5 @@
 // ============================================================
-// HanVerse Service Worker — learn site (learn-hanverse)
+// HanVerse Service Worker — single site (hanverse)
 // Offline support for Netlify: precached shell + pages,
 // network-first navigations, stale-while-revalidate assets,
 // JSON 503 for API calls while offline.
@@ -8,7 +8,7 @@
 // ============================================================
 'use strict';
 
-const VERSION = 'v29';
+const VERSION = 'v3-1796259612533';
 const CACHE = 'hanverse-' + VERSION;
 
 const PRECACHE_URLS = [

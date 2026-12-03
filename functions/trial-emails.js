@@ -29,7 +29,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const TRIAL_DAYS = 7;
 
 function siteUrl() {
-  return process.env.PUBLIC_SITE_URL || process.env.URL || 'https://learn-hanverse.netlify.app';
+  return process.env.PUBLIC_SITE_URL || process.env.URL || 'https://hanverse.netlify.app';
 }
 
 function esc(s) {

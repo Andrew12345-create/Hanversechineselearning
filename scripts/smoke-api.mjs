@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* API smoke test — zero dependencies.
  *
- *   BASE_URL=https://learn-hanverse.netlify.app node scripts/smoke-api.mjs
+ *   BASE_URL=https://hanverse.netlify.app node scripts/smoke-api.mjs
  *
  * Read-only checks always run. With SMOKE_EMAIL + SMOKE_PASSWORD set, the
  * full authenticated flow runs too (login → profile → a lesson → export).
