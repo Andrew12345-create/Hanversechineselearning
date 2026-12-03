@@ -52,10 +52,10 @@ if (match) {
 
 check('spine reads /api/my/progress', /\/api\/my\/progress/.test(spine));
 check('spine hides itself on failure', /h\.hidden = true/.test(spine));
-check('spine links to the roadmap', /roadmap\.html/.test(spine));
+check('spine links to the merged learn path', /learn\.html#pathSection/.test(spine));
 check('spine escapes text', /function esc\(/.test(spine));
 
-for (const page of ['learn.html', 'roadmap.html', 'lesson.html']) {
+for (const page of ['learn.html', 'lesson.html']) {
   const html = readFileSync(page, 'utf8');
   check(`${page} mounts the spine`, /data-progress-spine/.test(html));
   check(`${page} loads progress-spine.js`, /progress-spine\.js/.test(html));

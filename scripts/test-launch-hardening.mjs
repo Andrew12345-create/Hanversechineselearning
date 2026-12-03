@@ -131,7 +131,7 @@ check('async regions announce updates', () => {
     ['worksheets.html', 'wsBody'],
     ['placement.html', 'card'],
     ['explore.html', 'featuredGrid'],
-    ['roadmap.html', 'lessons'],
+    ['learn.html', 'lessons'],
     ['talk.html', 'chatBody'],
     ['practice.html', 'leaderboardCard']
   ];

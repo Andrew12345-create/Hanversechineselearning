@@ -101,7 +101,7 @@
           '<div class="footer-links">' +
             '<a href="' + appLink('learn.html') + '">Learn</a>' +
             '<a href="' + appLink('explore.html') + '">Explore</a>' +
-            '<a href="' + appLink('roadmap.html') + '">Roadmap</a>' +
+            '<a href="' + appLink('learn.html') + '#pathSection' + '">Roadmap</a>' +
             '<a href="' + appLink('dictionary.html') + '">Dictionary</a>' +
             '<a href="' + appLink('parents.html') + '">Parents</a>' +
             '<a href="' + appLink('login.html') + '">Log in</a>' +

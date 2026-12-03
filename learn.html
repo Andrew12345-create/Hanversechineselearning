@@ -85,7 +85,66 @@
 .curriculum-disclosure[open]>summary{border-bottom:1px solid var(--line);margin-bottom:14px}
 .curriculum-disclosure .heading{padding-top:0}
 .curriculum-disclosure .learn-next{padding-bottom:16px}
-.courses{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.course{position:relative;overflow:hidden;min-height:315px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 4px 16px rgba(15,23,42,.04);transition:.2s}.course:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.course.current{border-color:#93c5fd;box-shadow:0 10px 30px rgba(37,99,235,.1)}.course:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-45px;top:-45px;background:var(--blue-100);opacity:.65}.course:nth-child(2):after{background:var(--teal-50)}.course:nth-child(3):after{background:var(--amber-50)}.course:nth-child(4):after{background:var(--purple-50)}
+.courses{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.next-step{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px;margin:18px 0;padding:19px 22px;border:1.5px solid var(--line);border-radius:22px;background:linear-gradient(110deg,var(--white),var(--blue-50) 65%,var(--green-50));box-shadow:var(--shadow-xs)}
+.next-step-icon{width:48px;height:48px;border-radius:16px;background:var(--blue-100);display:grid;place-items:center;font-size:24px}
+.next-step-copy .kicker{color:var(--blue);font-size:.58rem}
+.next-step-copy h2{font:900 1.05rem var(--font-head);margin:4px 0}
+.next-step-copy p{margin:0;color:var(--muted);font-size:.68rem;line-height:1.5}
+.next-step-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border-radius:12px;background:var(--blue);color:#fff;font-size:.68rem;font-weight:850;white-space:nowrap}
+.next-step-link:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(max-width:700px){.next-step{grid-template-columns:auto 1fr}.next-step-link{grid-column:1/-1;justify-self:start}}
+.pathbox{background:var(--white);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--shadow-xs);padding:24px 22px;margin:22px 0}
+.pathhead{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.pathhead h2{font:900 1.35rem var(--font-head);margin:5px 0}
+.pathhead p{margin:0;color:var(--muted);font-size:.72rem;line-height:1.6}
+.overall{min-width:150px;text-align:right}
+.overall b{font:900 1.2rem var(--font-head);font-variant-numeric:tabular-nums}
+.bar{height:9px;background:var(--blue-50);border-radius:99px;overflow:hidden;margin-top:7px}
+.bar span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#60a5fa,var(--blue));transition:width .7s}
+.timeline{position:relative;margin:24px auto 8px;max-width:950px;padding:8px 0 26px}
+.timeline:before{content:"";position:absolute;left:31px;top:10px;bottom:20px;width:5px;border-radius:99px;background:var(--blue-50)}
+.timeline-fill{position:absolute;left:31px;top:10px;width:5px;height:0;border-radius:99px;background:linear-gradient(#60a5fa,var(--blue));transition:height .7s}
+.lesson{position:relative;display:grid;grid-template-columns:64px 1fr;gap:18px;margin:0 0 14px}
+.node{width:64px;height:64px;border-radius:21px;border:5px solid var(--white);background:var(--blue-50);box-shadow:0 6px 16px rgba(15,23,42,.08);display:grid;place-items:center;font-size:1.35rem;z-index:2}
+.lesson.completed .node{background:var(--green-50);color:var(--green)}
+.lesson.current .node{background:var(--blue);color:#fff;box-shadow:0 0 0 7px var(--blue-100),0 10px 22px rgba(37,99,235,.2)}
+.lesson.locked .node{filter:grayscale(.25);opacity:.72}
+.lesson-card{background:var(--white);border:1.5px solid var(--line);border-radius:20px;padding:17px 18px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;transition:.2s}
+.lesson.current .lesson-card{border-color:var(--blue-mid);box-shadow:0 10px 25px rgba(37,99,235,.09)}
+.lesson.completed .lesson-card{border-color:var(--green-50)}
+.lesson-card:hover{transform:translateX(3px);box-shadow:var(--shadow-xs)}
+.lesson-label{font-size:.58rem;text-transform:uppercase;letter-spacing:.8px;color:var(--blue);font-weight:800}
+.lesson h3{font:900 1rem var(--font-head);margin:4px 0}
+.lesson-desc{font-size:.67rem;color:var(--muted);line-height:1.55;margin:0}
+.lesson-cn{font-family:var(--font-cn);font-size:.72rem;color:var(--muted);margin-left:5px}
+.lesson-right{text-align:right}
+.state{font-size:.58rem;font-weight:800;color:var(--muted);margin-bottom:8px;display:block}
+.completed .state{color:var(--green)}
+.current .state{color:var(--blue)}
+.lesson-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 12px;border-radius:10px;background:var(--blue);color:#fff;font-size:.62rem;font-weight:800}
+.completed .lesson-btn{background:var(--green-50);color:var(--green)}
+.locked .lesson-btn{background:var(--blue-50);color:var(--muted);cursor:not-allowed}
+.lesson-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.progress-mini{width:120px;height:5px;background:var(--blue-50);border-radius:99px;overflow:hidden;margin-left:auto}
+.progress-mini span{display:block;width:0;height:100%;background:var(--blue);border-radius:inherit}
+.completed .progress-mini span{background:var(--green)}
+.milestones{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:22px 0}
+.mile{background:var(--white);border:1.5px solid var(--line);border-radius:18px;padding:17px}
+.mile-icon{width:40px;height:40px;border-radius:12px;background:var(--blue-100);display:grid;place-items:center}
+.mile:nth-child(2) .mile-icon{background:var(--green-50)}
+.mile:nth-child(3) .mile-icon{background:var(--amber-50)}
+.mile:nth-child(4) .mile-icon{background:var(--purple-50)}
+.mile h3{font:900 .9rem var(--font-head);margin:11px 0 3px}
+.mile p{margin:0;color:var(--muted);font-size:.64rem;line-height:1.55}
+.lb-rows{display:grid;gap:8px}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--blue-50)}
+.lb-row.me{background:linear-gradient(90deg,var(--blue-100),var(--amber-50));outline:2px solid var(--blue)}
+.lb-rank{min-width:34px;font-weight:800;color:var(--navy)}
+.lb-name{flex:1;font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-xp{font-weight:800;font-size:.78rem;color:var(--blue-dark);white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:900px){.milestones{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.lesson{grid-template-columns:45px 1fr;gap:10px}.node{width:45px;height:45px;border-radius:15px;font-size:1rem;border-width:3px}.timeline:before,.timeline-fill{left:20px;width:4px}.lesson-card{grid-template-columns:1fr}.lesson-right{text-align:left}.progress-mini{margin:7px 0 0;width:100%}.milestones{grid-template-columns:1fr}.pathbox{padding:20px 15px}.overall{width:100%;text-align:left}}.course{position:relative;overflow:hidden;min-height:315px;padding:20px;background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 4px 16px rgba(15,23,42,.04);transition:.2s}.course:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.course.current{border-color:#93c5fd;box-shadow:0 10px 30px rgba(37,99,235,.1)}.course:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-45px;top:-45px;background:var(--blue-100);opacity:.65}.course:nth-child(2):after{background:var(--teal-50)}.course:nth-child(3):after{background:var(--amber-50)}.course:nth-child(4):after{background:var(--purple-50)}
 .course-top,.course h3,.course .cn,.course p,.prog,.course-foot{position:relative;z-index:1}.course-top{display:flex;justify-content:space-between}.course-icon{width:50px;height:50px;border-radius:15px;background:var(--blue-100);display:grid;place-items:center;font-size:1.4rem}.course:nth-child(2) .course-icon{background:var(--teal-50)}.course:nth-child(3) .course-icon{background:var(--amber-50)}.course:nth-child(4) .course-icon{background:var(--purple-50)}.status{padding:5px 8px;height:max-content;border-radius:99px;background:var(--bg);color:var(--muted);font-size:.57rem;font-weight:800}.course h3{font:900 1.35rem var(--font-head);margin:18px 0 0}.course .cn{font-size:.88rem;color:#334155;margin-top:1px}.course p{min-height:58px;color:var(--muted);font-size:.7rem;line-height:1.65;margin:8px 0}.prog{margin-top:17px}.prowr{height:8px;background:#e8eef7;border-radius:99px;overflow:hidden}.prowr span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue-mid),var(--blue-dark));border-radius:inherit;transition:width .7s}.course:nth-child(2) .prowr span{background:linear-gradient(90deg,#2dd4bf,#0f9f91)}.course:nth-child(3) .prowr span{background:linear-gradient(90deg,#fbbf24,var(--amber))}.course:nth-child(4) .prowr span{background:linear-gradient(90deg,#a78bfa,#7c3aed)}.protext{display:flex;justify-content:space-between;margin-bottom:7px;color:var(--muted);font-size:.6rem;font-weight:700}.course-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--muted);font-size:.6rem;font-weight:700}.course-foot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--blue-50);color:var(--blue-dark);font-weight:800}
 
 .steps{margin:42px 0 65px}.stepgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{padding:20px;background:#fff;border:1px solid var(--line);border-radius:18px}.num{width:35px;height:35px;border-radius:11px;background:var(--blue-100);display:grid;place-items:center;color:var(--blue-dark);font:900 1rem var(--font-head)}.step h3{font:900 1rem var(--font-head);margin:14px 0 4px}.step p{margin:0;color:var(--muted);font-size:.7rem;line-height:1.65}
@@ -248,7 +307,7 @@
   <h3 id="nextTitle">Finding your next lesson...</h3>
   <p id="nextDesc">Your saved progress will determine what appears here.</p>
   <div class="pills" id="nextPills"></div>
-  <a class="cta" id="nextBtn" href="roadmap.html">Continue learning →</a>
+  <a class="cta" id="nextBtn" href="learn.html#pathSection">Continue learning →</a>
 </div>
 
 <div class="rail-card rail-today">
@@ -266,7 +325,7 @@
 </div>
 
 <div class="rail-card rail-short rail-hide-m" aria-label="Shortcuts">
-  <a href="roadmap.html">🧭 Roadmap</a>
+  <a href="learn.html#pathSection">🧭 Roadmap</a>
   <a href="adventures.html">🐼 HanPan’s World</a>
   <a href="practice.html">🎮 Practice</a>
   <a href="talk.html">💬 Talk</a>
@@ -280,8 +339,9 @@
 </aside>
 <div class="learn-main">
 <div data-progress-spine></div>
+<section class="next-step" aria-labelledby="nextStepTitle"><div class="next-step-icon" id="nextStepIcon" aria-hidden="true">🧭</div><div class="next-step-copy"><div class="kicker">YOUR NEXT BEST STEP</div><h2 id="nextStepTitle">Finding your next step...</h2><p id="nextStepCopy">HanPan is checking your saved learning progress.</p></div><a class="next-step-link" id="nextStepLink" href="lesson.html">Continue →</a></section>
 <section class="hero">
-<div><div class="eyebrow">YOUR HANVERSE CLASSROOM</div><h1>Ready to learn,<br><span id="heroName">Learner</span>?</h1><p id="heroCopy">Choose your level, follow your roadmap and build your Mandarin step by step.</p><a class="cta" id="heroStart" href="roadmap.html" style="margin-top:18px;font-size:.8rem;padding:0 26px;min-height:48px">Continue learning →</a><div id="entitlementBanner" style="display:none;margin-top:14px;padding:10px 16px;border-radius:14px;font-size:.78rem;font-weight:700;background:rgba(255,255,255,.14);color:inherit;"></div></div>
+<div><div class="eyebrow">YOUR HANVERSE CLASSROOM</div><h1>Ready to learn,<br><span id="heroName">Learner</span>?</h1><p id="heroCopy">Choose your level, follow your roadmap and build your Mandarin step by step.</p><a class="cta" id="heroStart" href="learn.html#pathSection" style="margin-top:18px;font-size:.8rem;padding:0 26px;min-height:48px">Continue learning →</a><div id="entitlementBanner" style="display:none;margin-top:14px;padding:10px 16px;border-radius:14px;font-size:.78rem;font-weight:700;background:rgba(255,255,255,.14);color:inherit;"></div></div>
 <div class="hanpan"><picture><source type="image/webp" srcset="assets/mascot/states/hanpan-happy-200.webp 200w, assets/mascot/states/hanpan-happy-400.webp 400w, assets/mascot/states/hanpan-happy-800.webp 800w" sizes="190px"><img src="assets/mascot/states/hanpan-happy.png" width="190" height="190" fetchpriority="high" decoding="async" alt="HanPan, your learning companion"></picture><div class="speech" id="hanpanText">Let's make some progress! 🐼</div></div>
 </section>
 
@@ -302,20 +362,32 @@
 <summary><span class="kicker" id="curriculumKicker">YOUR CURRICULUM</span><h2 class="curriculum-summary-title" id="curriculumTitle">Choose your Chinese journey.</h2></summary>
 <div class="heading"><p id="curriculumDesc">Learn is your course hub. Choose a level here, then use your roadmap to move through the lessons.</p></div>
       <div class="courses" id="courses"></div>
-      <p class="learn-next"><a class="btn btn-ghost" href="roadmap.html">See your roadmap →</a> <a class="btn btn-ghost" href="explore.html">Explore Chinese culture →</a></p>
+      <p class="learn-next"><a class="btn btn-ghost" href="learn.html#pathSection">See your roadmap →</a> <a class="btn btn-ghost" href="explore.html">Explore Chinese culture →</a></p>
 </details>
 </section>
 
-<section class="steps">
-<div class="heading"><div class="kicker">THE HANVERSE METHOD</div><h2>Choose. Follow. Master.</h2></div>
-<div class="stepgrid">
-<div class="step"><div class="num">1</div><h3>Choose your level</h3><p>Start with the YCT level that matches your current Mandarin journey.</p></div>
-<div class="step"><div class="num">2</div><h3>Follow your roadmap</h3><p>See the next lesson clearly instead of guessing what to study.</p></div>
-<div class="step"><div class="num">3</div><h3>Earn XP and grow</h3><p>Complete lessons, build your streak and watch your progress grow.</p></div>
-</div>
+<section class="pathbox" id="pathSection" aria-labelledby="pathTitle">
+<div class="pathhead"><div><div class="kicker" id="pathKicker">YOUR CURRENT PATH</div><h2 id="pathTitle">YCT 1 · Mandarin Foundations</h2><p id="pathDesc">Follow the lessons in order and build your skills step by step.</p></div><div class="overall"><b id="pathOverall">0%</b><div class="bar"><span id="overallFill"></span></div><span style="font-size:.6rem;color:var(--muted)">overall completion</span></div></div>
+<div class="toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:15px;margin:16px 0;flex-wrap:wrap"><div class="summary" id="summary" role="status" aria-live="polite">Loading your path...</div><select class="select" id="levelSelect" aria-label="Choose YCT level" style="border:1.5px solid var(--line);background:var(--white);border-radius:12px;padding:10px 12px;color:var(--navy);font-size:.72rem;font-weight:800"><option value="all">All YCT levels</option><option value="1">YCT 1</option><option value="2">YCT 2</option><option value="3">YCT 3</option><option value="4">YCT 4</option></select></div>
+<div class="timeline" id="timeline"><div class="timeline-fill" id="timelineFill"></div><div id="lessons" role="status" aria-live="polite"></div></div>
 </section>
-</div>
-</div>
+
+<section class="milestones">
+<div class="mile"><div class="mile-icon">🌱</div><h3>Build foundations</h3><p>Start with useful words, sounds and everyday expressions.</p></div>
+<div class="mile"><div class="mile-icon">🔥</div><h3>Build consistency</h3><p>Return regularly and keep your learning streak moving.</p></div>
+<div class="mile"><div class="mile-icon">⭐</div><h3>Earn XP</h3><p>Complete lessons and make your progress visible.</p></div>
+<div class="mile"><div class="mile-icon">🏆</div><h3>Master your path</h3><p>Finish each level and move toward the next challenge.</p></div>
+</section>
+
+<section class="pathbox" id="plannerCard" hidden aria-labelledby="plannerTitle">
+<div class="pathhead"><div><div class="kicker" id="plannerKicker">YCT PLANNER</div><h2 id="plannerTitle">Your path to the next level</h2><p id="plannerCopy">Working it out from your lessons...</p></div><div class="overall"><b id="plannerPct">0%</b><div class="bar"><span id="plannerFill"></span></div><span style="font-size:.6rem;color:var(--muted)">current level</span></div></div>
+<div style="margin-top:10px;font-size:.78rem;color:var(--muted)" id="plannerSteps"></div>
+</section>
+
+<section class="pathbox" id="leaderboardCard" hidden>
+<div class="pathhead"><div><div class="kicker">THIS WEEK</div><h2>🏆 Weekly Leaderboard</h2><p>Earn XP in lessons and games to climb this week's board.</p></div></div>
+<div id="lbRows" class="lb-rows"></div>
+</section>
 </main>
 <footer>
   <div class="container footer-inner">
@@ -327,7 +399,7 @@
       <a href="learn.html">Learn</a>
       <a href="explore.html">Explore</a>
       <a href="adventures.html">HanPan’s World</a>
-      <a href="roadmap.html">Roadmap</a>
+      <a href="learn.html#pathSection">Roadmap</a>
       <a href="profile.html">Profile</a>
       <a href="settings.html">Settings</a>
     </div>
@@ -430,7 +502,7 @@ function render(){
   const hs=$("heroStart");if(hs){hs.href="placement.html?first=1";hs.textContent="Find my level →";}
  }else{
   $("nextTitle").textContent=nx?(nx.title||"Continue learning"):"Journey complete! 🎉";$("nextDesc").textContent=nx?(nx.description||"Continue with your next HanVerse lesson."):"You've reached the end of the currently published path.";
-  $("nextBtn").href=nx?`lesson.html?id=${encodeURIComponent(nx.id)}`:"roadmap.html";$("nextBtn").textContent=nx?"Start lesson →":"Open roadmap →";
+  $("nextBtn").href=nx?`lesson.html?id=${encodeURIComponent(nx.id)}`:"learn.html#pathSection";$("nextBtn").textContent=nx?"Start lesson →":"Open roadmap →";
   const hs=$("heroStart");if(hs){hs.href=$("nextBtn").href;hs.textContent=nx?"Start learning →":"Open roadmap →";}
  }
  $("xp").textContent=Number(user?.xp||0).toLocaleString();$("streak").textContent=Number(user?.streak_days||0).toLocaleString();
@@ -439,7 +511,7 @@ function render(){
  $("nextPills").innerHTML=nx?`<span class="pill">YCT ${lessonLevel(nx)}</span><span class="pill">${Number(nx.xp||10)} XP</span>`:"<span class=\"pill\">🏆 Path complete</span>";
  const grid=$("courses");grid.innerHTML="";
  const orderLevels=[l,1,2,3,4].filter((v,idx,a)=>a.indexOf(v)===idx);
-for(let i of orderLevels){const s=stats(i),current=i===l,c=info[i];const card=document.createElement("article");card.className="course"+(current?" current":"");card.innerHTML=`<div class="course-top"><div class="course-icon">${c.icon}</div><span class="status">${s.total?(s.done===s.total?"Complete":current?"Your level 🎯":"Available"):"Coming soon"}</span></div><h3>YCT ${i}</h3><div class="cn">${c.cn}</div><p>${c.desc}</p><div class="prog"><div class="protext"><span>${s.done} of ${s.total} lessons</span><span>${s.pct}%</span></div><div class="prowr"><span style="width:${s.pct}%"></span></div></div><div class="course-foot"><span>${s.total?s.total+" published lessons":"No lessons yet"}</span><a href="roadmap.html?level=${i}">${current?"Continue":"Explore"} →</a></div>`;grid.appendChild(card)}
+for(let i of orderLevels){const s=stats(i),current=i===l,c=info[i];const card=document.createElement("article");card.className="course"+(current?" current":"");card.innerHTML=`<div class="course-top"><div class="course-icon">${c.icon}</div><span class="status">${s.total?(s.done===s.total?"Complete":current?"Your level 🎯":"Available"):"Coming soon"}</span></div><h3>YCT ${i}</h3><div class="cn">${c.cn}</div><p>${c.desc}</p><div class="prog"><div class="protext"><span>${s.done} of ${s.total} lessons</span><span>${s.pct}%</span></div><div class="prowr"><span style="width:${s.pct}%"></span></div></div><div class="course-foot"><span>${s.total?s.total+" published lessons":"No lessons yet"}</span><a href="learn.html?level=${i}#pathSection">${current?"Continue":"Explore"} →</a></div>`;grid.appendChild(card)}
 }
 
 /* ─── LEARNING RAIL: daily goal, review counter, tips ─── */
@@ -637,6 +709,235 @@ try{
  }
 }catch(e){console.warn("trial banner:",e.message)}
 }catch(e){console.error(e);$("loading").style.display="none";$("error").style.display="grid";$("errorText").textContent=e.message}})();
+</script>
+<script>
+/* Path engine, merged from roadmap.html. Isolated in an IIFE so its helpers
+   cannot collide with the dashboard script above. */
+(function () {
+  "use strict";
+  var API = "/api";
+  var SESSION_KEYS = ["hanverse_user","hanverseUser","hanverse_session","hanverseSession","user","currentUser","authUser"];
+  var $ = function (id) { return document.getElementById(id); };
+  var user = null, lessons = [], progress = new Map(), selected = "all", dueReviewCount = null;
+  var levelInfo = {
+    1: { name: "Mandarin Foundations", desc: "Build your Mandarin foundations with essential words, phrases and confidence.", icon: "🌱" },
+    2: { name: "Everyday Communication", desc: "Grow your vocabulary and communicate in familiar situations.", icon: "🌿" },
+    3: { name: "Stronger Expression", desc: "Develop richer vocabulary, sentences and practical communication.", icon: "🏮" },
+    4: { name: "Advanced YCT Journey", desc: "Take your Mandarin further with broader vocabulary and comprehension.", icon: "🐉" }
+  };
+
+  function localUser() {
+    for (var i = 0; i < SESSION_KEYS.length; i++) {
+      try {
+        var r = localStorage.getItem(SESSION_KEYS[i]);
+        if (r) { var x = JSON.parse(r), u = (x && x.user) || x; if (u && (u.user_id || u.userId || u.id)) return u; }
+      } catch (e) {}
+    }
+    return null;
+  }
+  function uid() { return user && (user.user_id != null ? user.user_id : user.userId != null ? user.userId : user.id); }
+  function firstName() { return String((user && (user.full_name || user.fullName || user.username)) || "Learner").trim().split(/\s+/)[0] || "Learner"; }
+  function userLevel() { var m = String((user && user.current_yct) || "").match(/\d+/); return m ? +m[0] : Math.min(4, Math.max(1, Number(user && user.level) || 1)); }
+  function lessonId(l) { return l && (l.id != null ? l.id : l.lesson_id != null ? l.lesson_id : l.lessonId != null ? l.lessonId : l._id); }
+  function lessonLevel(l) { var m = String((l && (l.level != null ? l.level : l.course_level != null ? l.course_level : l.yct_level)) || "").match(/\d+/); return m ? +m[0] : 1; }
+  function order(l, i) { return Number((l && (l.order_index != null ? l.order_index : l.lesson_order != null ? l.lesson_order : l.order)) != null ? (l.order_index != null ? l.order_index : l.lesson_order != null ? l.lesson_order : l.order) : i); }
+  function pct(l) { var p = progress.get(String(lessonId(l))); if (!p) return 0; if (p.completed === true || p.is_completed === true) return 100; return Math.max(0, Math.min(100, Number(p.progress != null ? p.progress : p.percent != null ? p.percent : p.completion_percent) || 0)); }
+  function complete(l) { return pct(l) >= 100; }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function api(path) {
+    return fetch(API + path, { credentials: "include", cache: "no-store", headers: { Accept: "application/json" } })
+      .then(function (r) {
+        var ct = r.headers.get("content-type") || "";
+        if (ct.indexOf("application/json") < 0) throw Error("The server returned an unexpected response.");
+        return r.json().then(function (d) {
+          if (!r.ok) throw Error((d && (d.error || d.message)) || ("Request failed (" + r.status + ")"));
+          return d;
+        });
+      });
+  }
+  function group(n) { return lessons.filter(function (l) { return lessonLevel(l) === n; }).sort(function (a, b) { return order(a, 0) - order(b, 0); }); }
+  function levelPct(n) { var a = group(n); return a.length ? Math.round(a.reduce(function (s, l) { return s + pct(l); }, 0) / a.length) : 0; }
+  function currentNext(n) { return group(n).filter(function (l) { return pct(l) < 100; })[0]; }
+
+  function renderPlanner(mainLevel) {
+    var card = $("plannerCard"); if (!card) return;
+    var lvl = group(mainLevel);
+    if (!lvl.length) { card.hidden = true; return; }
+    card.hidden = false;
+    var done = lvl.filter(complete).length, total = lvl.length;
+    var p = total ? Math.round(100 * done / total) : 0;
+    $("plannerKicker").textContent = "YCT PLANNER · LEVEL " + mainLevel;
+    $("plannerPct").textContent = p + "%";
+    $("plannerFill").style.width = p + "%";
+    var next = mainLevel + 1;
+    while (next <= 4 && !levelInfo[next]) next++;
+    var steps = "<b style='color:var(--navy)'>" + (total - done) + " lesson" + (total - done === 1 ? "" : "s") + " to go</b> at YCT " + mainLevel + " (" + done + "/" + total + " complete). ";
+    steps += p === 100
+      ? "You've finished this level's lessons — review them, then move to YCT " + (next <= 4 ? next : mainLevel) + ". "
+      : "Keep finishing one lesson a session — steady beats fast. ";
+    steps += "Real YCT exams are run by Hanban test centres a few times a year; when you can ace every lesson here without help, ask your grown-up to book the real one. 🎯";
+    $("plannerCopy").textContent = steps;
+    $("plannerSteps").textContent = "Tip: words you meet in lessons come back in Smart Review — clear your review deck before exam day.";
+  }
+
+  function renderNextStep(mainLevel) {
+    var icon = $("nextStepIcon"), title = $("nextStepTitle"), copy = $("nextStepCopy"), link = $("nextStepLink");
+    if (!icon || !title) return;
+    if (dueReviewCount > 0) {
+      icon.textContent = "🧠";
+      title.textContent = dueReviewCount + " " + (dueReviewCount === 1 ? "word is" : "words are") + " ready to revisit";
+      copy.textContent = "A short review helps new Mandarin words stick before you move on.";
+      link.href = "adventures.html#review"; link.textContent = "Review words →"; return;
+    }
+    var levels = selected === "all"
+      ? Array.from({ length: 5 - mainLevel }, function (_, i) { return mainLevel + i; }).concat(Array.from({ length: mainLevel - 1 }, function (_, i) { return i + 1; }))
+      : [mainLevel];
+    var next = null, nextLevel = mainLevel;
+    for (var i = 0; i < levels.length; i++) { next = currentNext(levels[i]); if (next) { nextLevel = levels[i]; break; } }
+    if (next) {
+      var name = next.title || next.name || ("Lesson " + order(next, 1));
+      icon.textContent = (levelInfo[nextLevel] && levelInfo[nextLevel].icon) || "📚";
+      title.textContent = "Your next lesson: " + name;
+      copy.textContent = "YCT " + nextLevel + " · lesson " + order(next, 1) + ". " + (next.description || next.subtitle || "Keep building your Mandarin one small step at a time.");
+      link.href = "lesson.html?id=" + encodeURIComponent(lessonId(next));
+      link.textContent = pct(next) > 0 ? "Resume lesson →" : "Start lesson →"; return;
+    }
+    if (lessons.length && lessons.every(complete)) {
+      icon.textContent = "🏆"; title.textContent = "You've completed every published lesson!";
+      copy.textContent = "Celebrate your progress with a friendly YCT or HSK practice room.";
+      link.href = "adventures.html#exams"; link.textContent = "Try a practice room →"; return;
+    }
+    icon.textContent = "🧭"; title.textContent = "Explore your available path";
+    copy.textContent = "Choose a YCT level to find the next lesson ready for you.";
+    link.href = "learn.html#pathSection"; link.textContent = "View all levels →";
+  }
+
+  function nextMessage(n) { var p = levelPct(n); if (p === 0) return "Let's start your first step! 🌱"; if (p < 50) return "Keep going — you're building something great!"; if (p < 100) return "You're getting closer. One lesson at a time!"; return "Level complete! Ready for the next adventure? 🏆"; }
+
+  function render() {
+    var sel = $("levelSelect"); if (sel && sel.value !== String(selected)) sel.value = String(selected);
+    var ul = userLevel();
+    var levels = selected === "all" ? [1, 2, 3, 4] : [Number(selected)];
+    var mainLevel = selected === "all" ? ul : Number(selected);
+    var info = levelInfo[mainLevel] || levelInfo[1];
+    $("pathTitle").textContent = "YCT " + mainLevel + " · " + info.name;
+    $("pathDesc").textContent = info.desc;
+    var allForOverall = lessons.length ? Math.round(lessons.reduce(function (s, l) { return s + pct(l); }, 0) / lessons.length) : 0;
+    $("pathOverall").textContent = allForOverall + "%";
+    $("overallFill").style.width = allForOverall + "%";
+    var arr = [];
+    levels.forEach(function (n) { group(n).forEach(function (l, i) { arr.push({ l: l, i: i, level: n }); }); });
+    var target = $("lessons"); target.innerHTML = "";
+    renderNextStep(mainLevel); renderPlanner(mainLevel);
+    if (!arr.length) {
+      target.innerHTML = '<div class="empty"><h3>No published lessons yet.</h3><p>This level does not have lessons available yet.</p></div>';
+      return;
+    }
+    var firstIncompleteFound = false;
+    arr.forEach(function (o) {
+      var l = o.l, i = o.i, level = o.level;
+      var p = pct(l), done = p >= 100;
+      var next = !done && !firstIncompleteFound; if (next) firstIncompleteFound = true;
+      var locked = !done && !next && level === mainLevel;
+      var title = l.title || l.name || ("Lesson " + (i + 1));
+      var desc = l.description || l.subtitle || "Continue your Mandarin journey.";
+      var el = document.createElement("article");
+      el.className = "lesson" + (done ? " completed" : "") + (next ? " current" : "") + (locked ? " locked" : "");
+      var state = done ? "✓ Completed" : next ? "NEXT LESSON" : locked ? "🔒 Locked" : p > 0 ? Math.round(p) + "% complete" : "Ready";
+      var btnText = done ? "Review →" : next ? "Continue →" : p > 0 ? "Resume →" : "Start →";
+      el.innerHTML = '<div class="node">' + (done ? "✓" : next ? "▶" : locked ? "🔒" : (levelInfo[level] && levelInfo[level].icon) || "📚") + '</div>' +
+        '<div class="lesson-card"><div><span class="lesson-label">YCT ' + level + ' · LESSON ' + order(l, i + 1) + '</span>' +
+        '<h3>' + esc(title) + ' <span class="lesson-cn" lang="zh-Hans">' + esc(l.chinese_title || "") + '</span></h3>' +
+        '<p class="lesson-desc">' + esc(desc) + '</p><div class="progress-mini"><span style="width:' + p + '%"></span></div></div>' +
+        '<div class="lesson-right"><span class="state">' + state + '</span>' +
+        (locked ? '<button class="lesson-btn" type="button" disabled aria-disabled="true">Locked</button>'
+          : '<a class="lesson-btn" href="lesson.html?id=' + encodeURIComponent(lessonId(l)) + '">' + btnText + '</a>') +
+        '</div></div>';
+      target.appendChild(el);
+    });
+    var cards = [].slice.call(document.querySelectorAll("#lessons .lesson"));
+    var active = cards.filter(function (x) { return x.classList.contains("current"); })[0];
+    if (active) {
+      var idx = cards.indexOf(active);
+      $("timelineFill").style.height = Math.max(0, idx / Math.max(1, cards.length - 1) * 92) + "%";
+    } else $("timelineFill").style.height = "100%";
+    var completedCount = lessons.filter(complete).length;
+    $("summary").innerHTML = "<b>" + completedCount + "</b> of <b>" + lessons.length + "</b> lessons completed · " + allForOverall + "% overall progress";
+  }
+
+  function load() {
+    user = localUser();
+    if (!user || !uid()) throw Error("Please log in to view your saved path.");
+    return api("/user/" + encodeURIComponent(uid()))
+      .then(function (d) { if (d && d.user) { user = Object.assign({}, user, d.user); try { localStorage.setItem("hanverse_user", JSON.stringify(user)); } catch (e) {} } })
+      .catch(function (e) { console.warn("user refresh:", e); })
+      .then(function () { return api("/lessons"); })
+      .then(function (d) {
+        lessons = Array.isArray(d && d.lessons) ? d.lessons : [];
+        var reviewTask = window.HanVerseFeatures && window.HanVerseFeatures.review && window.HanVerseFeatures.review.deck
+          ? window.HanVerseFeatures.review.deck(uid()).catch(function () { return null; })
+          : Promise.resolve(null);
+        var wantParam = new URLSearchParams(location.search).get("level");
+        if (wantParam && /^[1-4]$/.test(wantParam) && group(Number(wantParam)).length) selected = String(Number(wantParam));
+        else if (group(userLevel()).length) selected = String(userLevel());
+        else selected = "all";
+        return Promise.all(lessons.map(function (l) {
+          return api("/progress/" + encodeURIComponent(uid()) + "/" + encodeURIComponent(lessonId(l)))
+            .then(function (p) { progress.set(String(lessonId(l)), p); })
+            .catch(function () { progress.set(String(lessonId(l)), { progress: 0, completed: false }); });
+        })).then(function () { return reviewTask; });
+      })
+      .then(function (reviewDeck) {
+        dueReviewCount = reviewDeck && Array.isArray(reviewDeck.cards) ? reviewDeck.cards.length : null;
+        render();
+      });
+  }
+
+  function showWeeklyLeaderboard() {
+    var card = $("leaderboardCard"), rows = $("lbRows"); if (!card || !rows) return;
+    var signedOut = function () { rows.innerHTML = '<div style="text-align:center;padding:14px 8px"><p style="margin:0 0 10px;font-size:.8rem;color:var(--muted)">🔑 Sign in to join this week\'s league</p><a href="login.html" style="display:inline-block;padding:10px 22px;background:var(--blue);color:#fff;border-radius:999px;font-weight:700;text-decoration:none">Sign in</a></div>'; card.hidden = false; };
+    var failed = function () { rows.innerHTML = '<div style="text-align:center;padding:14px 8px"><p style="margin:0 0 10px;font-size:.8rem;color:var(--muted)">⚠️ Couldn\'t load the league — check your connection or sign in again.</p><button type="button" data-lb-retry style="padding:10px 22px;background:var(--blue);color:#fff;border:0;border-radius:999px;font-weight:700;cursor:pointer">↻ Retry</button></div>'; card.hidden = false; var b = rows.querySelector("[data-lb-retry]"); if (b) b.onclick = showWeeklyLeaderboard; };
+    if (!window.HanVerseFeatures) { signedOut(); return; }
+    var me = uid(); if (!me) { signedOut(); return; }
+    var leagues = window.HanVerseFeatures.leagues;
+    var chain = leagues && leagues.get ? leagues.get(me).then(function (lg) {
+      var head = card.querySelector(".pathhead .kicker"), h2 = card.querySelector("h2"), p = card.querySelector("p");
+      if (head) head.textContent = "WEEK OF " + lg.weekStart;
+      if (h2) h2.textContent = lg.meta.emoji + " " + lg.meta.name;
+      if (p) p.textContent = "Top 5 promote · bottom 5 demote · resets Monday";
+      var medal = function (r) { return r === 1 ? "🥇" : r === 2 ? "🥈" : r === 3 ? "🥉" : r + "."; };
+      rows.innerHTML = lg.leaders.length
+        ? lg.leaders.map(function (l) { return '<div class="lb-row' + (l.isMe ? " me" : "") + '"' + (l.rank <= 5 ? ' style="border-left:3px solid var(--green)"' : "") + '><span class="lb-rank">' + medal(l.rank) + '</span><span class="lb-name">' + esc(l.name) + (l.isMe ? " (you)" : "") + '</span><span class="lb-xp">' + l.weeklyXp + ' XP</span></div>'; }).join("")
+          + (lg.me.rank > lg.leaders.length ? '<div class="lb-row me"><span class="lb-rank">' + medal(lg.me.rank) + '</span><span class="lb-name">You</span><span class="lb-xp">' + lg.me.weeklyXp + ' XP</span></div>' : "")
+        : '<p style="color:var(--muted);font-size:.72rem">No XP in your league yet — earn some in any game!</p>';
+      card.hidden = false;
+    }).catch(function (e) { console.warn("league:", e.message); return null; }) : Promise.resolve(null);
+    chain.then(function (done) {
+      if (done) return;
+      return window.HanVerseFeatures.leaderboard.weekly(me).then(function (data) {
+        if (!data || data.optedOut) { rows.innerHTML = '<p style="color:var(--muted);font-size:.72rem">You\'ve opted out of the leaderboard. Turn sharing back on in Settings → Privacy.</p>'; card.hidden = false; return; }
+        rows.innerHTML = data.leaders.length
+          ? data.leaders.map(function (l, i) { return '<div class="lb-row' + (l.user_id === me ? " me" : "") + '><span class="lb-rank">' + (["🥇", "🥈", "🥉"][i] || (i + 1) + ".") + '</span><span class="lb-name">' + esc(l.full_name || l.username || "Learner") + '</span><span class="lb-xp">' + l.week_xp + ' XP</span></div>'; }).join("")
+          : '<p style="color:var(--muted);font-size:.72rem">No XP this week yet — be the first!</p>';
+        card.hidden = false;
+      });
+    }).catch(function (e) { console.warn("leaderboard:", e.message); failed(); });
+  }
+
+  var sel = $("levelSelect");
+  if (sel) sel.onchange = function (e) {
+    selected = e.target.value; render();
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var box = $("pathSection");
+    if (box) window.scrollTo({ top: box.offsetTop - 90, behavior: reduce ? "auto" : "smooth" });
+  };
+
+  load().then(showWeeklyLeaderboard).catch(function (e) {
+    console.warn("path:", e.message);
+    var t = $("lessons"); if (t) t.innerHTML = '<div class="empty"><h3>Your path is not ready yet.</h3><p>' + esc(e.message) + '</p></div>';
+    var s = $("summary"); if (s) s.textContent = "Sign in to see your lesson path.";
+  });
+})();
 </script>
 </body>
 </html>

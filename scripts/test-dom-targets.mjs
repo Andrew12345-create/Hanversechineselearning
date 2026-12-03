@@ -41,7 +41,7 @@ check('no unguarded textContent write targets a missing id', offenders.length ==
   offenders.slice(0, 6).join('; '));
 
 /* The two pages that carried the bug must still render their hero name. */
-for (const page of ['learn.html', 'roadmap.html']) {
+for (const page of ['learn.html']) {
   const src = readFileSync(page, 'utf8');
   check(`${page} guards the userName write`,
     /if\s*\(\s*\$\("userName"\)\s*\)\s*\$\("userName"\)\.textContent/.test(src));

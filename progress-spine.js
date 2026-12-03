@@ -68,7 +68,7 @@
         '<b>' + streak + '</b> day streak' +
       '</span>' +
       (level ? '<span class="hv-spine-item hv-spine-level">YCT ' + esc(level) + '</span>' : '') +
-      '<a class="hv-spine-next" href="roadmap.html">Continue learning →</a>';
+      '<a class="hv-spine-next" href="learn.html#pathSection">Continue learning →</a>';
   }
 
   function mount() {

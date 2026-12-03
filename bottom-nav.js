@@ -78,7 +78,7 @@
   ];
 
   var sheetItems = [
-    { href: 'roadmap.html', label: 'Roadmap', icon: 'roadmap' },
+    { href: 'learn.html#pathSection', label: 'Roadmap', icon: 'roadmap' },
     { href: 'vocabulary.html', label: 'My Words', icon: 'learn' },
     { href: 'dictionary.html', label: 'Dictionary', icon: 'learn' },
     { href: 'adventures.html', label: "HanPan's World", icon: 'spark' },

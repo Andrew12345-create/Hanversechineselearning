@@ -35,7 +35,7 @@ for (const page of pages) {
     if (!uses.has(m[1])) uses.set(m[1], []);
     uses.get(m[1]).push(page);
   }
-  if (/hanverse\.css/.test(src) && !/icons\.js/.test(src)) missingIconsJs.push(page);
+  if (/hanverse\.css/.test(src) && !/icons\.js/.test(src) && !/http-equiv="refresh"/.test(src)) missingIconsJs.push(page);
 }
 
 check('pages reference at least one icon', uses.size > 0, `${uses.size} distinct`);

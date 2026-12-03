@@ -19,7 +19,7 @@
     { title: 'Learn', href: APP + '/learn.html', icon: 'learn', keys: 'lessons course study curriculum yct' },
     { title: 'Lesson', href: APP + '/lesson.html', icon: 'book', keys: 'lesson exercise quiz vocabulary grammar' },
     { title: 'Practice', href: APP + '/practice.html', icon: 'practice', keys: 'games play drill writing characters' },
-    { title: 'Roadmap', href: APP + '/roadmap.html', icon: 'route', keys: 'progress levels yct path plan' },
+    { title: 'Roadmap', href: APP + '/learn.html#pathSection', icon: 'route', keys: 'progress levels yct path plan' },
     { title: 'Dictionary', href: APP + '/dictionary.html', icon: 'search', keys: 'word hanzi pinyin meaning translate lookup' },
     { title: 'My Words', href: APP + '/vocabulary.html', icon: 'notebook', keys: 'vocabulary saved words review flashcards' },
     { title: 'Explore', href: APP + '/explore.html', icon: 'compass', keys: 'stories culture history places china' },

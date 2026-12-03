@@ -18,7 +18,7 @@ const server = readFileSync('functions/server.js', 'utf8');
 const features = readFileSync('functions/features.js', 'utf8');
 const parents = readFileSync('parents.html', 'utf8');
 const cls = readFileSync('class.html', 'utf8');
-const roadmap = readFileSync('roadmap.html', 'utf8');
+const roadmap = readFileSync('learn.html', 'utf8');
 const worksheets = readFileSync('worksheets.html', 'utf8');
 const client = readFileSync('features-client.js', 'utf8');
 
@@ -63,7 +63,7 @@ check('parents page links to worksheets', parents.includes('href="/worksheets.ht
 check('class page links to worksheets (teacher)', cls.includes("worksheets.html"));
 
 // --- #33 YCT planner ---
-check('planner card exists on roadmap', roadmap.includes('id="plannerCard"'));
+check('planner card exists on learn', roadmap.includes('id="plannerCard"'));
 check('planner computes lessons remaining', roadmap.includes('to go</b> at YCT'));
 check('planner uses real lesson completion (no invented %)', /lvl\.filter\(complete\)\.length/.test(roadmap));
 check('planner honest exam advice (no fake dates)', roadmap.includes('Hanban test centres') && roadmap.includes('a few times a year'));

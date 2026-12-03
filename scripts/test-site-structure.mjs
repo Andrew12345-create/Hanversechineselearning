@@ -57,7 +57,13 @@ for (const page of [...MARKETING_PAGES, ...APP_PAGES]) {
   const expected = MARKETING_PAGES.includes(page)
     ? (page === 'index.html' ? `${MARKETING_HOST}/` : `${MARKETING_HOST}/${page}`)
     : `${APP_HOST}/${page}`;
-  check(`${page} has one absolute canonical`, tags.length === 1 && tags[0] === expected,
+  // A redirect stub canonicalises to the page it forwards to, which is the
+  // correct signal for a retired URL.
+  const isRedirect = /http-equiv=["']refresh["']/i.test(read(page));
+  const ok = isRedirect
+    ? tags.length === 1 && tags[0].startsWith(`${APP_HOST}/`)
+    : tags.length === 1 && tags[0] === expected;
+  check(`${page} has one absolute canonical`, ok,
     tags.length ? tags.join(' | ') : 'none');
 }
 
