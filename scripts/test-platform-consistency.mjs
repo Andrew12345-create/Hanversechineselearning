@@ -54,8 +54,8 @@ test('checkout and webhook use one major-unit payment amount field', () => {
 });
 
 test('checkout redirects use the canonical app URL instead of the retired hostname', () => {
-  assert.match(checkout, /PUBLIC_SITE_URL \|\| process\.env\.URL \|\| 'https:\/\/learn-hanverse\.netlify\.app'/);
-  assert.doesNotMatch(checkout, /https:\/\/hanverse\.netlify\.app/);
+  assert.match(checkout, /PUBLIC_SITE_URL \|\| process\.env\.URL \|\| 'https:\/\/hanverse\.netlify\.app'/);
+  assert.doesNotMatch(checkout, /learn-hanverse\.netlify\.app/);
 });
 
 test('guardian authorization follows the documented parent-child foreign-key chain', () => {
