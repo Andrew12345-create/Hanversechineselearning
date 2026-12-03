@@ -1,0 +1,12 @@
+[build]
+  publish = "."
+  command = ""
+
+# Host-level 301 so every path on the retired host lands on the live host with
+# its path preserved. force = true because a file at the same path would
+# otherwise shadow the rule.
+[[redirects]]
+  from = "/*"
+  to = "https://hanverse.netlify.app/:splat"
+  status = 301
+  force = true
