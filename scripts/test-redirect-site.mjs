@@ -59,6 +59,39 @@ if (existsSync('redirect-site/index.html')) {
 const mainRedirects = existsSync('dist/_redirects') ? readFileSync('dist/_redirects', 'utf8') : '';
 check('built _redirects has no dead-host rule', !mainRedirects.includes(DEAD));
 
+/* A Netlify build on the live site must publish every page. SITE_NAME=hanverse
+   used to select the marketing-only target, which 404'd every app page. */
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join as pjoin } from 'node:path';
+
+const scratch = mkdtempSync(pjoin(tmpdir(), 'hv-netlify-'));
+try {
+  const out = execFileSync(process.execPath, ['scripts/build-split.mjs'], {
+    env: { ...process.env, NETLIFY: 'true', SITE_NAME: 'hanverse', DIST_DIR: scratch },
+    encoding: 'utf8'
+  });
+  check('netlify build succeeds on the live site', true);
+  check('netlify build targets all pages', /target=all/.test(out), out.trim().split('\n')[0]);
+
+  const html = readdirSync(scratch).filter(f => f.endsWith('.html'));
+  check('netlify build emits every page', html.length >= 45, `${html.length} pages`);
+
+  for (const page of ['learn.html', 'dictionary.html', 'roadmap.html', 'practice.html', 'explore.html', 'login.html']) {
+    check(`netlify build includes ${page}`, html.includes(page));
+  }
+
+  const redirects = readFileSync(pjoin(scratch, '_redirects'), 'utf8');
+  for (const clean of ['/learn', '/dictionary', '/roadmap', '/practice']) {
+    check(`netlify build rewrites ${clean}`, new RegExp(`^${clean}\\s+${clean}\\.html\\s+200$`, 'm').test(redirects));
+  }
+} catch (err) {
+  check('netlify build succeeds on the live site', false, String(err.message).slice(0, 120));
+} finally {
+  rmSync(scratch, { recursive: true, force: true });
+}
+
 console.log('');
 if (failures) {
   console.log(`❌ ${failures} of ${checks} redirect-site checks failed`);

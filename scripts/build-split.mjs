@@ -23,13 +23,16 @@ const dist = process.env.DIST_DIR ? resolve(process.env.DIST_DIR) : join(root, '
 
 const target =
   process.env.SITE_TARGET ||
-  (process.env.SITE_NAME === 'hanverse' ? 'marketing'
-    : process.env.SITE_NAME === 'learn-hanverse' ? 'app'
-      : 'all');
+  (APP_HOST === MARKETING_HOST ? 'all'
+    : process.env.SITE_NAME === 'hanverse' ? 'marketing'
+      : process.env.SITE_NAME === 'learn-hanverse' ? 'app'
+        : 'all');
 
 // A Netlify build must never silently fall back to "all": that would publish
-// every page on both hosts and undo the split. Fail loudly instead.
-if (process.env.NETLIFY === 'true' && target === 'all') {
+// every page on both hosts and undo the split. Fail loudly instead. When both
+// hosts are the same there is no split to undo, so "all" is the only correct
+// target and the guard does not apply.
+if (process.env.NETLIFY === 'true' && target === 'all' && APP_HOST !== MARKETING_HOST) {
   console.error(
     `✗ build-split: running on Netlify but SITE_NAME="${process.env.SITE_NAME || ''}" ` +
     'did not match a known site. Refusing to publish the full tree to both hosts.\n' +
