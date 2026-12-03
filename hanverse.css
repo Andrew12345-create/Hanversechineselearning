@@ -544,6 +544,7 @@ footer { width: 100%; flex: 0 0 100%; padding: 32px 0 48px; background: var(--wh
 
 /* Skip link: first focusable element on every page. */.skip-link {
   position: fixed; top: -60px; left: 12px; z-index: 2000;
+  display: inline-flex; align-items: center; min-height: 44px;
   padding: 11px 18px; border-radius: 14px;
   background: var(--navy); color: #fff;
   font-size: 13px; font-weight: 800;
@@ -763,14 +764,20 @@ body[data-hud="off"] .header .header-inner { padding-right: 62px; }
 
 /* ─── SKELETON LOADING ─── */
 .sk { position: relative; overflow: hidden; background: rgba(37, 99, 235, .08); border-radius: 12px; }
+/* Skeleton bars carry fixed pixel widths inline; cap them so a narrow flex
+   row can shrink instead of pushing the page wider than the viewport. */
+.sk-line { max-width: 100%; }
 .sk::after {
   content: ""; position: absolute; inset: 0; transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
   animation: sk-shimmer 1.4s infinite;
 }
 @keyframes sk-shimmer { 100% { transform: translateX(100%); } }
-.sk-load { width: min(100% - 32px, 920px); margin: 0 auto; padding: 28px 0 90px; }
+.sk-load { width: min(calc(100% - 32px), 920px); margin: 0 auto; padding: 28px 0 90px; }
 .sk-row { display: flex; gap: 14px; align-items: center; }
+/* A flex item defaults to min-width:auto, so a fixed-width skeleton bar
+   inside it refuses to shrink and widens the page. */
+.sk-row > * { min-width: 0; }
 .sk-avatar { width: 64px; height: 64px; border-radius: 20px; flex-shrink: 0; }
 .sk-stat { flex: 1; height: 58px; border-radius: 16px; }
 .sk-next { margin-top: 16px; padding: 20px; border-radius: 22px; border: 1px solid rgba(213,227,240,.9); }

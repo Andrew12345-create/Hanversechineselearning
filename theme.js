@@ -9,14 +9,12 @@
     try { return localStorage.getItem(KEY); } catch (e) { return null; }
   }
 
-  function systemPrefersDark() {
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  }
-
   function resolve() {
     var saved = stored();
     if (saved === 'dark' || saved === 'light') return saved;
-    return systemPrefersDark() ? 'dark' : 'light';
+    /* Light is the brand default. Dark is opt-in via the toggle, so a visitor
+       whose OS is in dark mode still sees the site as designed. */
+    return 'light';
   }
 
   function apply(theme) {
