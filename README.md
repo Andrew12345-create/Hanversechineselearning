@@ -1,8 +1,8 @@
-# HanVerse Learn (learn-hanverse.netlify.app)
+# HanVerse Learn (hanverse.netlify.app)
 
 The logged-in HanVerse learning app, split out of the main marketing repo.
 
-- **This repo** → https://learn-hanverse.netlify.app — learn, roadmap, lesson,
+- **This repo** → https://hanverse.netlify.app — learn, roadmap, lesson,
   practice, placement, explore, profile, dashboard, parents/parent-dashboard,
   child-profile, admin, payment, settings, notifications, invite, talk,
   auth (login/signup/forgot/reset/verify), banned, offline.
